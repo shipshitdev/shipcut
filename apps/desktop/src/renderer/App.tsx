@@ -4,7 +4,7 @@ import type {
   ShipcutSkill,
   SourceInput,
 } from '@shipcut/shared';
-import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import {
   Activity,
   Button,
@@ -38,6 +38,7 @@ import { Sidebar, type ShipcutAppView } from './components/Sidebar';
 import { SkillsView } from './components/SkillsView';
 import { SourceModal } from './components/SourceModal';
 import { TerminalDock } from './components/TerminalDock';
+import { countAttentionItems, type MonitorTab } from './components/terminal-monitor';
 import { Titlebar } from './components/Titlebar';
 
 const DEFAULT_TERMINAL_HEIGHT = 240;
@@ -67,7 +68,7 @@ function ResizeHandle({ ariaLabel, onMouseDown }: ResizeHandleProps) {
       type="button"
       variant="ghost"
       aria-label={ariaLabel}
-      className="h-full w-1 shrink-0 rounded-none p-0 cursor-col-resize transition-colors hover:bg-white/20"
+      className="h-full w-1 shrink-0 rounded-none p-0 cursor-col-resize transition-colors hover:bg-line-strong"
       onMouseDown={onMouseDown}
     />
   );
@@ -88,10 +89,16 @@ export function App() {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [creatingJob, setCreatingJob] = useState(false);
   const [retryingJobId, setRetryingJobId] = useState<string | null>(null);
+  const [pausingJobId, setPausingJobId] = useState<string | null>(null);
+  const [resumingJobId, setResumingJobId] = useState<string | null>(null);
+  const [cancelingJobId, setCancelingJobId] = useState<string | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(248);
   const [terminalHeight, setTerminalHeight] = useState(DEFAULT_TERMINAL_HEIGHT);
+  const [terminalRequestedTab, setTerminalRequestedTab] = useState<MonitorTab | null>(null);
+  const [terminalRequestedTabToken, setTerminalRequestedTabToken] = useState(0);
   const [fileDropActive, setFileDropActive] = useState(false);
+  const previousAttentionCountRef = useRef(0);
 
   async function syncSettings(): Promise<void> {
     const nextSettings = await window.shipcut.invoke('settings:get', undefined);
@@ -205,6 +212,20 @@ export function App() {
     }
   }, [activeJobId, view]);
 
+  useEffect(() => {
+    const nextAttentionCount = countAttentionItems(jobs);
+    const previousAttentionCount = previousAttentionCountRef.current;
+
+    if (nextAttentionCount > previousAttentionCount && !settingsVisible) {
+      setTerminalVisible(true);
+      setTerminalCollapsed(false);
+      setTerminalRequestedTab('problems');
+      setTerminalRequestedTabToken((current) => current + 1);
+    }
+
+    previousAttentionCountRef.current = nextAttentionCount;
+  }, [jobs, settingsVisible]);
+
   const activeJob = jobs.find((job) => job.id === activeJobId) ?? null;
 
   async function createAndRunJob(source: SourceInput): Promise<void> {
@@ -220,6 +241,10 @@ export function App() {
       const nextJobs = await refreshJobs();
       setJobs(nextJobs);
       setActiveJobId(running.id);
+    } catch (error) {
+      console.error('Failed to create or run job', error);
+      const nextJobs = await refreshJobs();
+      setJobs(nextJobs);
     } finally {
       setCreatingJob(false);
     }
@@ -244,8 +269,45 @@ export function App() {
       setJobs(nextJobs);
       setActiveJobId(retried.id);
       setView('project');
+    } catch (error) {
+      console.error(`Failed to retry job ${jobId}`, error);
+      const nextJobs = await refreshJobs();
+      setJobs(nextJobs);
     } finally {
       setRetryingJobId(null);
+    }
+  }
+
+  async function pauseJob(jobId: string): Promise<void> {
+    if (pausingJobId) return;
+    setPausingJobId(jobId);
+    try {
+      await window.shipcut.invoke('jobs:pause', { jobId });
+      setJobs(await refreshJobs());
+    } finally {
+      setPausingJobId(null);
+    }
+  }
+
+  async function resumeJob(jobId: string): Promise<void> {
+    if (resumingJobId) return;
+    setResumingJobId(jobId);
+    try {
+      await window.shipcut.invoke('jobs:resume', { jobId });
+      setJobs(await refreshJobs());
+    } finally {
+      setResumingJobId(null);
+    }
+  }
+
+  async function cancelJob(jobId: string): Promise<void> {
+    if (cancelingJobId) return;
+    setCancelingJobId(jobId);
+    try {
+      await window.shipcut.invoke('jobs:cancel', { jobId });
+      setJobs(await refreshJobs());
+    } finally {
+      setCancelingJobId(null);
     }
   }
 
@@ -361,6 +423,7 @@ export function App() {
         {settingsVisible ? (
           <SettingsSidebar
             section={settingsSection}
+            width={sidebarWidth}
             onBack={closeSettings}
             onSelectSection={setSettingsSection}
           />
@@ -381,7 +444,7 @@ export function App() {
           />
         )}
 
-        {!settingsVisible && !sidebarCollapsed && (
+        {!sidebarCollapsed && (
           <ResizeHandle
             ariaLabel="Resize sidebar"
             onMouseDown={(event) => startHorizontalResize(event, sidebarWidth, setSidebarWidth, 220, 280)}
@@ -404,6 +467,7 @@ export function App() {
                   setActiveJobId(jobId);
                   setView('project');
                 }}
+                onCreateSource={() => setSourceModalOpen(true)}
               />
             ) : view === 'inbox' ? (
               <InboxView
@@ -430,7 +494,13 @@ export function App() {
                   onCreateSource={() => setSourceModalOpen(true)}
                   onOpenSettings={() => openSettings()}
                   onRetryJob={retryJob}
+                  onPauseJob={pauseJob}
+                  onResumeJob={resumeJob}
+                  onCancelJob={cancelJob}
                   retrying={retryingJobId === activeJob?.id}
+                  pausing={pausingJobId === activeJob?.id}
+                  resuming={resumingJobId === activeJob?.id}
+                  canceling={cancelingJobId === activeJob?.id}
                 />
               </div>
             ) : (
@@ -447,37 +517,47 @@ export function App() {
 
           {terminalVisible && !settingsVisible ? (
             <TerminalDock
-              job={activeJob}
+              jobs={jobs}
+              activeJobId={activeJobId}
               collapsed={terminalCollapsed}
               height={terminalCollapsed ? COLLAPSED_TERMINAL_HEIGHT : terminalHeight}
               onClose={() => setTerminalVisible(false)}
               onCollapse={collapseTerminal}
               onExpand={expandTerminal}
+              onRetryJob={retryJob}
+              onSelectJob={(jobId) => {
+                setActiveJobId(jobId);
+                setView('project');
+              }}
+              retryingJobId={retryingJobId}
+              tabOverride={terminalRequestedTab}
+              tabOverrideToken={terminalRequestedTabToken}
               onResizeMouseDown={(event) => startVerticalResize(event, terminalHeight)}
             />
           ) : null}
         </div>
       </div>
 
-      {fileDropActive ? (
+      <div
+        aria-hidden={!fileDropActive}
+        className={`pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-primary/85 transition-[opacity,backdrop-filter] duration-150 ease-out ${
+          fileDropActive ? 'opacity-100 backdrop-blur-sm' : 'opacity-0 backdrop-blur-0'
+        }`}
+      >
         <div
-          className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
-          style={{ backgroundColor: 'rgba(5, 6, 7, 0.85)' }}
+          className={`rounded-2xl border border-line bg-secondary px-8 py-8 text-center shadow-2xl shadow-black/45 transition-transform duration-150 ease-out ${
+            fileDropActive ? 'scale-100' : 'scale-95'
+          }`}
         >
-          <div
-            className="rounded-2xl border border-border bg-secondary px-8 py-8 text-center"
-            style={{ boxShadow: '0 24px 80px rgba(0, 0, 0, 0.45)' }}
-          >
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-border bg-tertiary">
-              <Upload size={18} className="text-primary" />
-            </div>
-            <div className="mt-4 text-lg font-semibold text-primary">Drop Video File To Create A Source</div>
-            <div className="mt-2 text-sm leading-6 text-secondary">
-              ShipCut will open a new workspace and run the pipeline immediately.
-            </div>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-line bg-tertiary">
+            <Upload size={18} className="text-primary" />
+          </div>
+          <div className="mt-4 text-lg font-semibold text-primary">Drop Video File To Create A Source</div>
+          <div className="mt-2 text-sm leading-6 text-secondary">
+            ShipCut will open a new workspace and run the pipeline immediately.
           </div>
         </div>
-      ) : null}
+      </div>
 
       <SourceModal
         open={sourceModalOpen}

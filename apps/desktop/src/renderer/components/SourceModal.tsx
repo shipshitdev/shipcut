@@ -110,7 +110,7 @@ export function SourceModal({ open, creating, onClose, onSubmit }: SourceModalPr
                 </div>
 
                 <div
-                  className="rounded-xl border border-dashed border-border bg-secondary px-4 py-5 text-sm leading-6 text-secondary"
+                  className="rounded-xl border border-dashed border-line bg-secondary px-4 py-5 text-sm leading-6 text-secondary"
                   onDragOver={(event) => event.preventDefault()}
                   onDrop={handleFileDrop}
                 >

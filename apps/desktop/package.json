@@ -9,6 +9,7 @@
     "clean": "rm -rf dist out",
     "dev": "vite",
     "start": "electron .",
+    "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -21,9 +22,6 @@
     "@shipcut/story": "workspace:*",
     "@shipcut/transcript": "workspace:*",
     "@shipcut/ui": "workspace:*",
-    "@xterm/addon-fit": "0.11.0",
-    "@xterm/addon-web-links": "0.12.0",
-    "@xterm/xterm": "6.0.0",
     "electron-log": "^5.4.3",
     "react": "19.2.5",
     "react-dom": "19.2.5",
@@ -31,11 +29,13 @@
     "zustand": "5.0.12"
   },
   "devDependencies": {
+    "@testing-library/react": "16.3.0",
     "@tailwindcss/postcss": "4.2.2",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.1",
     "electron": "41.2.1",
+    "jsdom": "27.0.1",
     "tailwindcss": "4.2.2",
     "typescript": "6.0.2",
     "vite": "8.0.8",

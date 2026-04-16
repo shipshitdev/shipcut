@@ -64,7 +64,7 @@ export const longformEditPlanSchema = z.object({
 
 export const shortEditPlanSchema = z.object({
   id: z.string(),
-  targetDurationSec: z.union([z.literal(15), z.literal(30), z.literal(60)]),
+  targetDurationSec: z.number().int().positive(),
   title: z.string(),
   summary: z.string(),
   startSec: z.number().nonnegative(),
@@ -113,8 +113,10 @@ export const shipcutJobSchema = z.object({
     'render_shorts',
     'publish',
     'completed',
+    'canceled',
     'failed',
   ]),
+  queueState: z.enum(['idle', 'running', 'paused', 'canceling']),
   source: sourceInputSchema,
   title: z.string(),
   sourceDescription: z.string().optional(),

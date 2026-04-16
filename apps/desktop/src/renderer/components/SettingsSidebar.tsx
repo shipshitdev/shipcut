@@ -4,6 +4,7 @@ export type ShipcutSettingsSection = 'general' | 'integrations' | 'pipeline';
 
 type SettingsSidebarProps = {
   section: ShipcutSettingsSection;
+  width: number;
   onBack: () => void;
   onSelectSection: (section: ShipcutSettingsSection) => void;
 };
@@ -32,11 +33,15 @@ const SECTIONS: {
 
 export function SettingsSidebar({
   section,
+  width,
   onBack,
   onSelectSection,
 }: SettingsSidebarProps) {
   return (
-    <aside className="flex w-[256px] min-w-[256px] flex-col border-r border-border bg-primary">
+    <aside
+      className="flex shrink-0 flex-col border-r border-line bg-primary"
+      style={{ width, minWidth: width }}
+    >
       <div className="px-2 pt-2 pb-1">
         <Button
           variant="ghost"

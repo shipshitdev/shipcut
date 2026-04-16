@@ -1,29 +1,49 @@
 import type { Metadata } from 'next';
-import { DM_Sans, JetBrains_Mono } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.scss';
 
-const sans = DM_Sans({
+const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-sans',
+  variable: '--font-inter',
   display: 'swap',
 });
 
-const mono = JetBrains_Mono({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  variable: '--font-mono',
+  variable: '--font-jetbrains',
   display: 'swap',
 });
+
+const siteUrl = 'https://shipcut.shipshit.dev';
 
 export const metadata: Metadata = {
-  title: 'ShipCut — Livestream In, Long-Form and Shorts Out',
+  metadataBase: new URL(siteUrl),
+  title: 'ShipCut — One Livestream In, Recap And Shorts Out',
   description:
-    'Drop in a YouTube URL or MP4, generate transcript-driven long-form edits, shorts, captions, and publish bundles.',
+    'ShipCut runs a transcript-first pipeline on your machine, scores the strongest moments, renders a tight long-form recap and vertical shorts, and hands you the publish bundle.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'ShipCut — One Livestream In, Recap And Shorts Out',
+    description:
+      'Transcript-first desktop pipeline. Long-form recap, vertical shorts, and publish bundle from one source.',
+    url: siteUrl,
+    siteName: 'ShipCut',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ShipCut — One Livestream In, Recap And Shorts Out',
+    description:
+      'Transcript-first desktop pipeline. Long-form recap, vertical shorts, and publish bundle from one source.',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="bg-primary text-primary antialiased">{children}</body>
     </html>
   );
 }

@@ -2,12 +2,16 @@ export {
   Activity,
   AlertCircle,
   ArrowRight,
+  Captions,
+  CheckCircle2,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Check,
   Clock3,
   DollarSign,
+  Download,
   ExternalLink,
   Film,
   Folder,
@@ -23,6 +27,7 @@ export {
   Plus,
   Scissors,
   Search,
+  Send,
   Settings2,
   SlidersHorizontal,
   Sparkles,
@@ -68,6 +73,9 @@ export { Input } from './primitives/input';
 export { Modal, ModalFooter } from './primitives/modal';
 export type { PaginationProps } from './primitives/pagination';
 export { Pagination } from './primitives/pagination';
+export { Skeleton } from './primitives/skeleton';
+export type { StatCardProps, StatCardTone } from './primitives/stat-card';
+export { StatCard } from './primitives/stat-card';
 export { Switch } from './primitives/switch';
 export {
   Table,
@@ -80,3 +88,5 @@ export {
   TableRow,
 } from './primitives/table';
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './primitives/tabs';
+export { Textarea } from './primitives/textarea';
+export type { TextareaProps } from './primitives/textarea';

@@ -1,4 +1,9 @@
-import { formatSeconds, PublishTarget, type JobStage, type ShipcutJob } from '@shipcut/shared';
+import {
+  formatSeconds,
+  PUBLISH_TARGET_LABELS,
+  type JobStage,
+  type ShipcutJob,
+} from '@shipcut/shared';
 import {
   Badge,
   Button,
@@ -12,6 +17,7 @@ import {
   FolderOpen,
   Play,
   SlidersHorizontal,
+  StatCard,
   Tabs,
   TabsContent,
   TabsList,
@@ -25,7 +31,13 @@ type JobDetailProps = {
   onCreateSource: () => void;
   onOpenSettings: () => void;
   onRetryJob: (jobId: string) => Promise<void>;
+  onPauseJob?: (jobId: string) => Promise<void>;
+  onResumeJob?: (jobId: string) => Promise<void>;
+  onCancelJob?: (jobId: string) => Promise<void>;
   retrying: boolean;
+  pausing?: boolean;
+  resuming?: boolean;
+  canceling?: boolean;
 };
 
 const STAGE_ORDER: JobStage[] = [
@@ -48,25 +60,54 @@ const STAGE_LABELS: Record<JobStage, string> = {
   render_shorts: 'Shorts',
   publish: 'Publish',
   completed: 'Completed',
+  canceled: 'Canceled',
   failed: 'Failed',
 };
 
-const TARGET_LABELS: Record<PublishTarget, string> = {
-  [PublishTarget.YouTubeLong]: 'YouTube Long',
-  [PublishTarget.YouTubeShort]: 'YouTube Short',
-  [PublishTarget.InstagramReel]: 'Instagram Reel',
-  [PublishTarget.TikTok]: 'TikTok',
-  [PublishTarget.XTimeline]: 'X / Timeline',
+function stageSummary(job: ShipcutJob): string {
+  if (job.stage === 'completed') {
+    return 'Pipeline finished. Review outputs, captions, and publish bundles.';
+  }
+
+  if (job.stage === 'failed') {
+    return 'Pipeline stopped before completion. Retry once the blocker is cleared.';
+  }
+
+  if (job.stage === 'canceled') {
+    return 'Pipeline was canceled before completion. Resume or retry from the cached workspace.';
+  }
+
+  if (job.stage === 'queued') {
+    return 'Source is queued and ready for the next pipeline run.';
+  }
+
+  return `${STAGE_LABELS[job.stage]} is the current pipeline stage for this source.`;
+}
+
+type StageState = 'done' | 'active' | 'pending' | 'failed';
+
+const STAGE_NODE_CLASS: Record<StageState, string> = {
+  done: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300',
+  active: 'border-sky-400/70 bg-sky-400/15 text-sky-300',
+  pending: 'border-line bg-tertiary text-muted',
+  failed: 'border-danger/50 bg-danger/15 text-danger',
+};
+
+const STAGE_CONNECTOR_CLASS: Record<'done' | 'pending' | 'failed', string> = {
+  done: 'bg-emerald-500/45',
+  pending: 'bg-line',
+  failed: 'bg-danger/45',
 };
 
 function StageRail({ stage }: { stage: JobStage }) {
-  const activeIndex = stage === 'failed' ? STAGE_ORDER.length - 1 : STAGE_ORDER.indexOf(stage);
+  const terminalFailure = stage === 'failed' || stage === 'canceled';
+  const activeIndex = terminalFailure ? STAGE_ORDER.length - 1 : STAGE_ORDER.indexOf(stage);
 
   return (
-    <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-8">
-      {STAGE_ORDER.map((entry, index) => {
-        const state =
-          stage === 'failed'
+    <div className="rounded-2xl border border-line bg-tertiary/40 px-5 py-4">
+      <div className="flex items-center">
+        {STAGE_ORDER.map((entry, index) => {
+          const state: StageState = terminalFailure
             ? index === STAGE_ORDER.length - 1
               ? 'failed'
               : index < activeIndex
@@ -78,45 +119,57 @@ function StageRail({ stage }: { stage: JobStage }) {
                 ? 'active'
                 : 'pending';
 
-        return (
-          <div
-            key={entry}
-            className={`rounded-2xl border px-3 py-3 ${
-              state === 'done'
-                ? 'border-emerald-500/30 bg-emerald-500/10'
-                : state === 'active'
-                  ? 'border-sky-500/30 bg-sky-500/10'
-                  : state === 'failed'
-                    ? 'border-red-500/30 bg-red-500/10'
-                    : 'border-white/8 bg-black/20'
-            }`}
-          >
-            <div className="text-[11px] font-medium tracking-[0.18em] text-muted uppercase">Stage</div>
-            <div className="mt-2 text-sm font-semibold text-primary">{STAGE_LABELS[entry]}</div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+          const connectorState: 'done' | 'pending' | 'failed' = terminalFailure
+            ? index < activeIndex - 1
+              ? 'done'
+              : index === activeIndex - 1
+                ? 'failed'
+                : 'pending'
+            : index < activeIndex
+              ? 'done'
+              : 'pending';
 
-function StatCard({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: number | string;
-  detail: string;
-}) {
-  return (
-    <Card>
-      <CardContent className="p-5">
-        <div className="text-[11px] font-medium tracking-[0.18em] text-muted uppercase">{label}</div>
-        <div className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-primary">{value}</div>
-        <div className="mt-2 text-sm leading-6 text-secondary">{detail}</div>
-      </CardContent>
-    </Card>
+          return (
+            <div key={entry} className="flex flex-1 items-start first:flex-none">
+              {index > 0 ? (
+                <div className="mt-[13px] h-px flex-1 min-w-[12px]">
+                  <div className={`h-full w-full ${STAGE_CONNECTOR_CLASS[connectorState]}`} />
+                </div>
+              ) : null}
+              <div className="flex flex-col items-center gap-2">
+                <div
+                  className={`relative flex h-7 w-7 items-center justify-center rounded-full border-2 text-[11px] font-semibold tabular-nums ${STAGE_NODE_CLASS[state]}`}
+                  aria-current={state === 'active' ? 'step' : undefined}
+                  title={STAGE_LABELS[entry]}
+                >
+                  {state === 'active' ? (
+                    <>
+                      <span className="absolute inline-flex h-7 w-7 rounded-full bg-sky-400/40 animate-pulse-ring" />
+                      <span className="relative z-10">{index + 1}</span>
+                    </>
+                  ) : (
+                    <span>{index + 1}</span>
+                  )}
+                </div>
+                <div
+                  className={`text-[10px] font-medium tracking-[0.18em] uppercase ${
+                    state === 'active'
+                      ? 'text-primary'
+                      : state === 'done'
+                        ? 'text-secondary'
+                        : state === 'failed'
+                          ? 'text-danger'
+                          : 'text-muted'
+                  }`}
+                >
+                  {STAGE_LABELS[entry]}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -137,7 +190,13 @@ export function JobDetail({
   onCreateSource,
   onOpenSettings,
   onRetryJob,
+  onPauseJob,
+  onResumeJob,
+  onCancelJob,
   retrying,
+  pausing = false,
+  resuming = false,
+  canceling = false,
 }: JobDetailProps) {
   if (!job) {
     return (
@@ -155,11 +214,11 @@ export function JobDetail({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="rounded-lg border border-border bg-tertiary px-4 py-3 text-[13px] leading-6 text-secondary">
+            <div className="rounded-lg border border-line bg-tertiary px-4 py-3 text-[13px] leading-6 text-secondary">
               Reuse captions when they exist. Fall back to local Whisper when they do not.
             </div>
-            <div className="rounded-lg border border-border bg-tertiary px-4 py-3 text-[13px] leading-6 text-secondary">
-              Auto-build one long cut plus 15s / 30s / 60s clips from the same transcript.
+            <div className="rounded-lg border border-line bg-tertiary px-4 py-3 text-[13px] leading-6 text-secondary">
+              Auto-build one 5-minute long cut plus five captioned 30s to 60s clips from the same transcript.
             </div>
             <div className="flex gap-2">
               <Button className="justify-center" onClick={onCreateSource}>
@@ -205,18 +264,38 @@ export function JobDetail({
               <FolderOpen size={14} />
               Reveal
             </Button>
-            {job.stage === 'failed' ? (
+            {job.queueState === 'running' && onPauseJob ? (
+              <Button variant="secondary" onClick={() => void onPauseJob(job.id)} disabled={pausing}>
+                <Clock3 size={14} />
+                {pausing ? 'Pausing…' : 'Pause'}
+              </Button>
+            ) : null}
+            {job.queueState === 'paused' && onResumeJob ? (
+              <Button variant="secondary" onClick={() => void onResumeJob(job.id)} disabled={resuming}>
+                <Play size={14} />
+                {resuming ? 'Resuming…' : 'Resume'}
+              </Button>
+            ) : null}
+            {(job.queueState === 'running' || job.queueState === 'paused' || job.queueState === 'canceling') &&
+            onCancelJob ? (
+              <Button variant="ghost" onClick={() => void onCancelJob(job.id)} disabled={canceling}>
+                <ExternalLink size={14} />
+                {canceling ? 'Canceling…' : 'Cancel'}
+              </Button>
+            ) : null}
+            {job.stage === 'failed' || job.stage === 'canceled' ? (
               <Button variant="secondary" onClick={() => void onRetryJob(job.id)} disabled={retrying}>
                 <Play size={14} />
                 {retrying ? 'Retrying…' : 'Retry'}
               </Button>
             ) : null}
             <Badge>{STAGE_LABELS[job.stage]}</Badge>
+            <Badge>{job.queueState}</Badge>
           </div>
         </div>
 
         {job.thumbnailUrl ? (
-          <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
+          <div className="overflow-hidden rounded-2xl border border-line bg-secondary">
             <img
               src={job.thumbnailUrl}
               alt={job.title}
@@ -241,22 +320,22 @@ export function JobDetail({
           <StatCard
             label="Sections"
             value={job.sections.length}
-            detail="Narrative blocks extracted from the transcript."
+            subtitle="Narrative blocks extracted from the transcript."
           />
           <StatCard
             label="Highlights"
             value={job.highlights.length}
-            detail="Candidate moments strong enough to become clips."
+            subtitle="Candidate moments strong enough to become clips."
           />
           <StatCard
             label="Renders"
             value={job.renders.length}
-            detail="Final outputs currently available in the workspace."
+            subtitle="Final outputs currently available in the workspace."
           />
           <StatCard
             label="Publish"
             value={job.publishArtifacts.length}
-            detail="Platform handoff bundles waiting for upload."
+            subtitle="Platform handoff bundles waiting for upload."
           />
         </div>
 
@@ -291,7 +370,7 @@ export function JobDetail({
               </div>
 
               {job.error ? (
-                <div className="rounded-2xl border border-red-500/25 bg-red-500/8 px-4 py-3">
+                <div className="rounded-2xl border border-danger/30 bg-danger/10 px-4 py-3">
                   <div className="flex items-center justify-between gap-3">
                     <div className="text-sm font-semibold text-primary">Pipeline failed</div>
                     <Button
@@ -306,11 +385,31 @@ export function JobDetail({
                   </div>
                   <div className="mt-1 text-sm leading-6 text-secondary">{job.error}</div>
                 </div>
+              ) : job.queueState === 'paused' ? (
+                <div className="rounded-2xl border border-line bg-tertiary px-4 py-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="text-sm font-semibold text-primary">Pipeline paused</div>
+                    {onResumeJob ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => void onResumeJob(job.id)}
+                        disabled={resuming}
+                      >
+                        <Play size={14} />
+                        {resuming ? 'Resuming…' : 'Resume'}
+                      </Button>
+                    ) : null}
+                  </div>
+                  <div className="mt-1 text-sm leading-6 text-secondary">
+                    Processing is paused and can continue from the persisted task queue.
+                  </div>
+                </div>
               ) : (
-                <div className="rounded-2xl border border-sky-500/20 bg-sky-500/8 px-4 py-3">
+                <div className="rounded-2xl border border-agent/30 bg-agent/10 px-4 py-3">
                   <div className="text-sm font-semibold text-primary">Current stage</div>
                   <div className="mt-1 text-sm leading-6 text-secondary">
-                    {STAGE_LABELS[job.stage]} is the latest completed checkpoint for this source.
+                    {stageSummary(job)}
                   </div>
                 </div>
               )}
@@ -329,12 +428,12 @@ export function JobDetail({
                 job.publishArtifacts.slice(0, 3).map((artifact) => (
                   <div
                     key={`${artifact.target}-${artifact.metadataPath}`}
-                    className="rounded-2xl border border-white/8 bg-black/20 px-4 py-3"
+                    className="rounded-2xl border border-line bg-tertiary px-4 py-3"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <div className="text-sm font-semibold text-primary">
-                          {TARGET_LABELS[artifact.target]}
+                          {PUBLISH_TARGET_LABELS[artifact.target]}
                         </div>
                         <div className="mt-1 text-sm leading-6 text-secondary">
                           Upload bundle is ready. Open the target or reveal the metadata locally.
@@ -345,7 +444,7 @@ export function JobDetail({
                   </div>
                 ))
               ) : (
-                <div className="rounded-2xl border border-white/8 bg-black/20 px-4 py-3 text-sm leading-6 text-secondary">
+                <div className="rounded-2xl border border-line bg-tertiary px-4 py-3 text-sm leading-6 text-secondary">
                   No manual publishing tasks are queued right now.
                 </div>
               )}
@@ -370,7 +469,7 @@ export function JobDetail({
                   <Badge>{job.transcript.language}</Badge>
                   <Badge>{job.transcript.segments.length} segments</Badge>
                 </div>
-                <div className="rounded-2xl border border-white/8 bg-black/20 px-4 py-3 text-sm leading-6 text-secondary">
+                <div className="rounded-2xl border border-line bg-tertiary px-4 py-3 text-sm leading-6 text-secondary">
                   {job.transcript.sourcePath}
                 </div>
               </>
@@ -391,7 +490,7 @@ export function JobDetail({
             {job.transcript?.segments.slice(0, 24).map((segment) => (
               <div
                 key={segment.id}
-                className="rounded-2xl border border-white/8 bg-black/20 px-4 py-3"
+                className="rounded-2xl border border-line bg-tertiary px-4 py-3"
               >
                 <div className="flex items-center gap-2 text-[11px] tracking-[0.18em] text-muted uppercase">
                   <Clock3 size={12} />
@@ -416,13 +515,13 @@ export function JobDetail({
             <CardContent className="space-y-3">
               {job.longformPlan ? (
                 <>
-                  <div className="rounded-2xl border border-white/8 bg-black/20 px-4 py-3 text-sm leading-6 text-secondary">
+                  <div className="rounded-2xl border border-line bg-tertiary px-4 py-3 text-sm leading-6 text-secondary">
                     {job.longformPlan.description}
                   </div>
                   {job.longformPlan.segments.map((segment) => (
                     <div
                       key={segment.id}
-                      className="rounded-2xl border border-white/8 bg-black/20 px-4 py-3"
+                      className="rounded-2xl border border-line bg-tertiary px-4 py-3"
                     >
                       <div className="text-sm font-semibold text-primary">{segment.title}</div>
                       <div className="mt-1 text-sm text-secondary">
@@ -448,7 +547,7 @@ export function JobDetail({
               {job.highlights.slice(0, 6).map((highlight) => (
                 <div
                   key={highlight.id}
-                  className="rounded-2xl border border-white/8 bg-black/20 px-4 py-3"
+                  className="rounded-2xl border border-line bg-tertiary px-4 py-3"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
@@ -477,7 +576,7 @@ export function JobDetail({
               job.shortsPlans.map((plan) => (
                 <div
                   key={plan.id}
-                  className="rounded-2xl border border-white/8 bg-black/20 px-4 py-3"
+                  className="rounded-2xl border border-line bg-tertiary px-4 py-3"
                 >
                   <div className="text-sm font-semibold text-primary">{plan.title}</div>
                   <div className="mt-1 text-sm leading-6 text-secondary">{plan.summary}</div>
@@ -507,14 +606,14 @@ export function JobDetail({
               job.renders.map((render) => (
                 <div
                   key={`${render.target}-${render.outputPath}`}
-                  className="rounded-2xl border border-white/8 bg-black/20 px-4 py-4"
+                  className="rounded-2xl border border-line bg-tertiary px-4 py-4"
                 >
                   <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                     <div>
                       <div className="text-sm font-semibold text-primary">{render.title}</div>
                       <div className="mt-1 text-sm leading-6 text-secondary">{render.outputPath}</div>
                       <div className="mt-2 flex flex-wrap gap-2">
-                        <Badge>{TARGET_LABELS[render.target]}</Badge>
+                        <Badge>{PUBLISH_TARGET_LABELS[render.target]}</Badge>
                         <Badge>{render.kind}</Badge>
                         <Badge>{formatSeconds(render.durationSec)}</Badge>
                       </div>
@@ -550,12 +649,12 @@ export function JobDetail({
               job.publishArtifacts.map((artifact) => (
                 <div
                   key={`${artifact.target}-${artifact.metadataPath}`}
-                  className="rounded-2xl border border-white/8 bg-black/20 px-4 py-4"
+                  className="rounded-2xl border border-line bg-tertiary px-4 py-4"
                 >
                   <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                     <div>
                       <div className="text-sm font-semibold text-primary">
-                        {TARGET_LABELS[artifact.target]}
+                        {PUBLISH_TARGET_LABELS[artifact.target]}
                       </div>
                       <div className="mt-1 text-sm leading-6 text-secondary">
                         Metadata: {artifact.metadataPath}
@@ -601,7 +700,7 @@ export function JobDetail({
               .map((entry) => (
                 <div
                   key={entry.id}
-                  className="rounded-2xl border border-white/8 bg-black/20 px-4 py-3"
+                  className="rounded-2xl border border-line bg-tertiary px-4 py-3"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>

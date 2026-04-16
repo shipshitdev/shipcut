@@ -1,8 +1,27 @@
 import type { ShipcutJob } from '@shipcut/shared';
-import { Activity, Button, cn, DollarSign, Inbox, LayoutGrid, Play, Plus, Settings2, Sparkles } from '@shipcut/ui';
+import {
+  Activity,
+  Button,
+  cn,
+  DollarSign,
+  Inbox,
+  LayoutGrid,
+  Plus,
+  Settings2,
+  Sparkles,
+} from '@shipcut/ui';
+import type { ReactNode } from 'react';
 import { SourceTypeMark } from './entityIcons';
 
 export type ShipcutAppView = 'overview' | 'inbox' | 'activity' | 'costs' | 'skills' | 'project';
+
+const NAV_ITEMS: { key: Exclude<ShipcutAppView, 'project'>; label: string; icon: ReactNode }[] = [
+  { key: 'overview', label: 'Overview', icon: <LayoutGrid size={14} className="shrink-0 text-secondary" /> },
+  { key: 'inbox', label: 'Inbox', icon: <Inbox size={14} className="shrink-0 text-secondary" /> },
+  { key: 'activity', label: 'Activity', icon: <Activity size={14} className="shrink-0 text-secondary" /> },
+  { key: 'costs', label: 'Costs', icon: <DollarSign size={14} className="shrink-0 text-secondary" /> },
+  { key: 'skills', label: 'Skills', icon: <Sparkles size={14} className="shrink-0 text-secondary" /> },
+];
 
 type SidebarProps = {
   activeJobId: string | null;
@@ -41,69 +60,24 @@ export function Sidebar({
   return (
     <aside
       data-project-sidebar
-      className="relative flex shrink-0 flex-col border-r border-border bg-primary"
+      className="relative flex shrink-0 flex-col border-r border-line bg-primary"
       style={{ width, minWidth: width }}
     >
       <div className="px-2 pt-3 space-y-0.5">
-        <Button
-          variant="ghost"
-          className={cn(
-            'h-auto w-full justify-start gap-2 pl-3 pr-5 py-2 text-[13px] font-normal text-secondary app-region-no-drag',
-            view === 'overview' && 'bg-tertiary text-primary font-medium',
-          )}
-          onClick={() => onSelectView('overview')}
-        >
-          <LayoutGrid size={14} className="shrink-0 text-secondary" />
-          <span className="flex-1 truncate">Overview</span>
-        </Button>
-
-        <Button
-          variant="ghost"
-          className={cn(
-            'h-auto w-full justify-start gap-2 pl-3 pr-5 py-2 text-[13px] font-normal text-secondary app-region-no-drag',
-            view === 'inbox' && 'bg-tertiary text-primary font-medium',
-          )}
-          onClick={() => onSelectView('inbox')}
-        >
-          <Inbox size={14} className="shrink-0 text-secondary" />
-          <span className="flex-1 truncate">Inbox</span>
-        </Button>
-
-        <Button
-          variant="ghost"
-          className={cn(
-            'h-auto w-full justify-start gap-2 pl-3 pr-5 py-2 text-[13px] font-normal text-secondary app-region-no-drag',
-            view === 'activity' && 'bg-tertiary text-primary font-medium',
-          )}
-          onClick={() => onSelectView('activity')}
-        >
-          <Activity size={14} className="shrink-0 text-secondary" />
-          <span className="flex-1 truncate">Activity</span>
-        </Button>
-
-        <Button
-          variant="ghost"
-          className={cn(
-            'h-auto w-full justify-start gap-2 pl-3 pr-5 py-2 text-[13px] font-normal text-secondary app-region-no-drag',
-            view === 'costs' && 'bg-tertiary text-primary font-medium',
-          )}
-          onClick={() => onSelectView('costs')}
-        >
-          <DollarSign size={14} className="shrink-0 text-secondary" />
-          <span className="flex-1 truncate">Costs</span>
-        </Button>
-
-        <Button
-          variant="ghost"
-          className={cn(
-            'h-auto w-full justify-start gap-2 pl-3 pr-5 py-2 text-[13px] font-normal text-secondary app-region-no-drag',
-            view === 'skills' && 'bg-tertiary text-primary font-medium',
-          )}
-          onClick={() => onSelectView('skills')}
-        >
-          <Sparkles size={14} className="shrink-0 text-secondary" />
-          <span className="flex-1 truncate">Skills</span>
-        </Button>
+        {NAV_ITEMS.map(({ key, label, icon }) => (
+          <Button
+            key={key}
+            variant="ghost"
+            className={cn(
+              'h-auto w-full justify-start gap-2 pl-3 pr-5 py-2 text-[13px] font-normal text-secondary app-region-no-drag',
+              view === key && 'bg-tertiary text-primary font-medium',
+            )}
+            onClick={() => onSelectView(key)}
+          >
+            {icon}
+            <span className="flex-1 truncate">{label}</span>
+          </Button>
+        ))}
       </div>
 
       <div className="mt-3 flex items-center justify-between px-4 text-[10px] font-semibold uppercase tracking-wider text-muted">
@@ -135,7 +109,7 @@ export function Sidebar({
       <div className="flex-1 overflow-y-auto px-2 py-1" data-project-list>
         {orderedJobs.length === 0 ? (
           <div className="px-2 pt-2">
-            <div className="rounded-lg border border-dashed border-border px-4 py-4 text-[13px] leading-6 text-secondary">
+            <div className="rounded-lg border border-dashed border-line px-4 py-4 text-[13px] leading-6 text-secondary">
               Load a YouTube URL or drop a local file to start.
             </div>
           </div>

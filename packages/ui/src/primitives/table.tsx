@@ -10,7 +10,7 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
-  return <thead className={cn('[&_tr]:border-b [&_tr]:border-border', className)} {...props} />;
+  return <thead className={cn('[&_tr]:border-b [&_tr]:border-line', className)} {...props} />;
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<'tbody'>) {
@@ -26,7 +26,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
   return (
     <tfoot
       className={cn(
-        'border-t border-border bg-tertiary/50 font-medium [&>tr]:last:border-b-0',
+        'border-t border-line bg-tertiary/50 font-medium [&>tr]:last:border-b-0',
         className,
       )}
       {...props}
@@ -37,7 +37,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
 function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   return (
     <tr
-      className={cn('border-b border-border transition-colors hover:bg-tertiary/50', className)}
+      className={cn('border-b border-line transition-colors hover:bg-tertiary/50', className)}
       {...props}
     />
   );

@@ -11,6 +11,7 @@ import {
   Film,
   Folder,
   Pagination,
+  StatCard,
   Table,
   TableBody,
   TableCell,
@@ -19,7 +20,8 @@ import {
   TableRow,
   WandSparkles,
 } from '@shipcut/ui';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
+import { timeAgo } from '../lib/time';
 import { ActivityKindMark, SourceTypeMark } from './entityIcons';
 
 type OverviewViewProps = {
@@ -28,52 +30,11 @@ type OverviewViewProps = {
   onSelectJob: (jobId: string) => void;
 };
 
-type StatCardProps = {
-  label: string;
-  value: number | string;
-  subtitle: string;
-  tone?: 'default' | 'agent' | 'success';
-  icon?: ReactNode;
-};
-
 type ActivityRow = {
   jobId: string;
   jobTitle: string;
   entry: JobActivityEntry;
 };
-
-function StatCard({ label, value, subtitle, tone = 'default', icon }: StatCardProps) {
-  const toneClass =
-    tone === 'agent'
-      ? 'border-agent/35 bg-agent/[0.04]'
-      : tone === 'success'
-        ? 'border-success/40 bg-success/5'
-        : '';
-
-  return (
-    <Card className={toneClass ? `h-full ${toneClass}` : 'h-full'}>
-      <CardContent className="p-5 pt-5">
-        <div className="flex items-start justify-between">
-          <div className="text-3xl font-semibold text-primary">{value}</div>
-          {icon ? <div className="text-secondary">{icon}</div> : null}
-        </div>
-        <div className="mt-1 text-xs tracking-[0.12em] text-secondary uppercase">{label}</div>
-        <div className="mt-2 text-[11px] text-muted">{subtitle}</div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function timeAgo(timestamp: string): string {
-  const seconds = Math.max(0, Math.floor((Date.now() - new Date(timestamp).getTime()) / 1000));
-  if (seconds < 60) return `${seconds}s ago`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
-}
 
 export function OverviewView({ jobs, onCreateSource, onSelectJob }: OverviewViewProps) {
   const PAGE_SIZE = 5;
@@ -148,7 +109,7 @@ export function OverviewView({ jobs, onCreateSource, onSelectJob }: OverviewView
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-primary">
-      <div className="flex items-center justify-between border-b border-border px-6 py-4">
+      <div className="flex items-center justify-between border-b border-line px-6 py-4">
         <div>
           <h1 className="text-base font-semibold text-primary">Overview</h1>
           <p className="text-xs text-muted">
@@ -160,11 +121,9 @@ export function OverviewView({ jobs, onCreateSource, onSelectJob }: OverviewView
 
       <div className="flex-1 overflow-y-auto px-6 py-6">
         <div className="flex max-w-5xl flex-col gap-6">
-          <div className="flex gap-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {stats.map((card) => (
-              <div key={card.label} className="min-w-0 flex-1">
-                <StatCard {...card} />
-              </div>
+              <StatCard key={card.label} {...card} />
             ))}
           </div>
 
@@ -181,10 +140,10 @@ export function OverviewView({ jobs, onCreateSource, onSelectJob }: OverviewView
                 <WandSparkles size={14} />
                 Add Source
               </Button>
-              <div className="rounded-md border border-border bg-tertiary px-2 py-1 text-[11px] text-secondary">
+              <div className="rounded-md border border-line bg-tertiary px-2 py-1 text-[11px] text-secondary">
                 Drop local video files anywhere in the app
               </div>
-              <div className="rounded-md border border-border bg-tertiary px-2 py-1 text-[11px] text-secondary">
+              <div className="rounded-md border border-line bg-tertiary px-2 py-1 text-[11px] text-secondary">
                 YouTube subtitles reused first
               </div>
             </CardContent>
@@ -198,8 +157,14 @@ export function OverviewView({ jobs, onCreateSource, onSelectJob }: OverviewView
               </CardHeader>
               <CardContent className="p-0">
                 {orderedJobs.length === 0 ? (
-                  <div className="mx-5 mb-5 rounded-lg border border-dashed border-border px-4 py-6 text-center text-xs text-muted">
-                    No sources yet. Start with a YouTube URL or drop a file.
+                  <div className="flex flex-col items-center justify-center gap-3 px-6 py-12">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-tertiary">
+                      <Film size={16} className="text-muted" />
+                    </div>
+                    <div className="text-sm font-semibold text-primary">No sources yet</div>
+                    <div className="max-w-xs text-center text-xs leading-5 text-muted">
+                      Start with a YouTube URL or drop a local video file anywhere.
+                    </div>
                   </div>
                 ) : (
                   <Table>
@@ -255,8 +220,14 @@ export function OverviewView({ jobs, onCreateSource, onSelectJob }: OverviewView
               </CardHeader>
               <CardContent className="p-0">
                 {recentActivity.length === 0 ? (
-                  <div className="mx-5 mb-5 rounded-lg border border-dashed border-border px-4 py-6 text-center text-xs text-muted">
-                    Activity appears once a source starts moving through the pipeline.
+                  <div className="flex flex-col items-center justify-center gap-3 px-6 py-12">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-tertiary">
+                      <Activity size={16} className="text-muted" />
+                    </div>
+                    <div className="text-sm font-semibold text-primary">Nothing stirring yet</div>
+                    <div className="max-w-xs text-center text-xs leading-5 text-muted">
+                      Pipeline events will show up here once a source starts moving.
+                    </div>
                   </div>
                 ) : (
                   <Table>

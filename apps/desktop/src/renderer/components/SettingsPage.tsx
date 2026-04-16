@@ -1,4 +1,7 @@
 import {
+  PUBLISH_INTEGRATIONS,
+  PUBLISH_TARGET_LABELS,
+  SHORT_PUBLISH_TARGETS,
   type PublishIntegrationKey,
   PublishTarget,
   type ShipcutCliStatus,
@@ -40,57 +43,6 @@ const SECTION_META: Record<ShipcutSettingsSection, { title: string; description:
   },
 };
 
-const TARGET_LABELS: Record<PublishTarget, string> = {
-  [PublishTarget.YouTubeLong]: 'YouTube Long',
-  [PublishTarget.YouTubeShort]: 'YouTube Short',
-  [PublishTarget.InstagramReel]: 'Instagram Reel',
-  [PublishTarget.TikTok]: 'TikTok',
-  [PublishTarget.XTimeline]: 'X / Timeline',
-};
-
-const SHORT_TARGETS = [
-  PublishTarget.YouTubeShort,
-  PublishTarget.InstagramReel,
-  PublishTarget.TikTok,
-  PublishTarget.XTimeline,
-] as const;
-
-const INTEGRATION_ORDER: {
-  key: PublishIntegrationKey;
-  title: string;
-  detail: string;
-  placeholder: string;
-  targets: PublishTarget[];
-}[] = [
-  {
-    key: 'youtube',
-    title: 'YouTube',
-    detail: 'Long-form uploads and Shorts handoff.',
-    placeholder: 'Main channel or brand name',
-    targets: [PublishTarget.YouTubeLong, PublishTarget.YouTubeShort],
-  },
-  {
-    key: 'tiktok',
-    title: 'TikTok',
-    detail: 'Vertical clips and caption-ready exports.',
-    placeholder: '@shipshitdev',
-    targets: [PublishTarget.TikTok],
-  },
-  {
-    key: 'instagram',
-    title: 'Instagram',
-    detail: 'Reels handoff and account-specific upload destination.',
-    placeholder: '@shipshitdev',
-    targets: [PublishTarget.InstagramReel],
-  },
-  {
-    key: 'x',
-    title: 'X',
-    detail: 'Timeline-native short posts for <=30s clips.',
-    placeholder: '@shipshitdev',
-    targets: [PublishTarget.XTimeline],
-  },
-];
 
 export function SettingsPage({ section, settings, saving, onSave }: SettingsPageProps) {
   const [draft, setDraft] = useState<ShipcutSettings | null>(settings);
@@ -154,7 +106,7 @@ export function SettingsPage({ section, settings, saving, onSave }: SettingsPage
   return (
     <div className="flex-1 overflow-y-auto bg-primary p-8">
       <div className="max-w-4xl space-y-8">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
           <div className="space-y-2">
             <div className="text-[11px] font-medium tracking-[0.18em] text-muted uppercase">
               Settings
@@ -243,7 +195,7 @@ export function SettingsPage({ section, settings, saving, onSave }: SettingsPage
                       </Badge>
                     </div>
 
-                    <div className="rounded-lg border border-border bg-tertiary px-4 py-3 text-sm leading-6 text-secondary">
+                    <div className="rounded-lg border border-line bg-tertiary px-4 py-3 text-sm leading-6 text-secondary">
                       <div>Install dir: {cliStatus?.installDir ?? 'Loading…'}</div>
                       <div>Launcher: {cliStatus?.launcherPath ?? 'Loading…'}</div>
                       <div>Target: {cliStatus?.launcherTargetPath ?? 'Loading…'}</div>
@@ -289,7 +241,7 @@ export function SettingsPage({ section, settings, saving, onSave }: SettingsPage
                       ) : null}
                     </div>
 
-                    <div className="rounded-lg border border-border bg-tertiary px-4 py-3 text-sm leading-6 text-secondary">
+                    <div className="rounded-lg border border-line bg-tertiary px-4 py-3 text-sm leading-6 text-secondary">
                       Example: <code>shipcut list</code>
                       <br />
                       Example:{' '}
@@ -322,7 +274,7 @@ export function SettingsPage({ section, settings, saving, onSave }: SettingsPage
                       onChange={(event) =>
                         setDraft({
                           ...draft,
-                          longformTargetSec: Math.max(120, Number(event.target.value) || 600),
+                          longformTargetSec: Math.max(120, Number(event.target.value) || 300),
                         })
                       }
                     />
@@ -338,9 +290,9 @@ export function SettingsPage({ section, settings, saving, onSave }: SettingsPage
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div className="flex flex-wrap gap-2">
-                      {SHORT_TARGETS.map((target) => {
+                      {SHORT_PUBLISH_TARGETS.map((target) => {
                         const active = draft.defaultShortTargets.includes(target);
-                        const integrationKey = INTEGRATION_ORDER.find((integration) =>
+                        const integrationKey = PUBLISH_INTEGRATIONS.find((integration) =>
                           integration.targets.includes(target),
                         )?.key;
                         const integrationEnabled = integrationKey
@@ -355,7 +307,7 @@ export function SettingsPage({ section, settings, saving, onSave }: SettingsPage
                             onClick={() => toggleTarget(target)}
                             className="rounded-full px-4"
                           >
-                            {TARGET_LABELS[target]}
+                            {PUBLISH_TARGET_LABELS[target]}
                             {!integrationEnabled ? ' · paused' : ''}
                           </Button>
                         );
@@ -391,7 +343,7 @@ export function SettingsPage({ section, settings, saving, onSave }: SettingsPage
 
             {section === 'integrations' ? (
               <div className="space-y-4">
-                {INTEGRATION_ORDER.map((integration) => {
+                {PUBLISH_INTEGRATIONS.map((integration) => {
                   const config = draft.publishIntegrations[integration.key];
 
                   return (
@@ -413,7 +365,7 @@ export function SettingsPage({ section, settings, saving, onSave }: SettingsPage
                                 <SocialPlatformChip
                                   key={target}
                                   platform={integration.key}
-                                  label={TARGET_LABELS[target]}
+                                  label={PUBLISH_TARGET_LABELS[target]}
                                 />
                               ))}
                             </div>

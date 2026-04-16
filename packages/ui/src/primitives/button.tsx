@@ -11,13 +11,13 @@ const buttonVariants = cva(
         default:
           'justify-center rounded-md bg-accent text-accent-foreground hover:bg-accent-hover shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]',
         secondary:
-          'justify-center rounded-md bg-tertiary text-primary border border-border hover:bg-hover',
+          'justify-center rounded-md bg-tertiary text-primary border border-line hover:bg-hover',
         outline:
-          'justify-center rounded-md bg-transparent border border-border text-primary hover:bg-hover',
+          'justify-center rounded-md bg-transparent border border-line text-primary hover:bg-hover',
         ghost:
           'justify-start rounded-md bg-transparent text-secondary hover:bg-hover hover:text-primary',
         pill:
-          'justify-center rounded-md bg-transparent text-secondary border border-border hover:border-border-strong hover:text-primary',
+          'justify-center rounded-md bg-transparent text-secondary border border-line hover:border-line-strong hover:text-primary',
         destructive:
           'justify-center rounded-md border border-danger/30 bg-danger/15 text-danger hover:bg-danger/25',
         link: 'justify-center text-primary underline-offset-4 hover:underline',

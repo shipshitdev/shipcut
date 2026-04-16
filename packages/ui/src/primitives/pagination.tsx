@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { Button } from './button';
 
 interface PaginationProps {
   page: number;
@@ -37,15 +38,16 @@ function Pagination({ page, totalPages, onPageChange, className }: PaginationPro
 
   return (
     <div className={cn('flex items-center justify-center gap-1 pt-3', className)}>
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon-xs"
         onClick={() => onPageChange(page - 1)}
         disabled={page <= 1}
-        className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-border bg-transparent text-secondary transition-colors hover:bg-hover hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Previous page"
       >
         <ChevronLeft size={12} />
-      </button>
+      </Button>
 
       {getPages().map((value, index) =>
         value === '…' ? (
@@ -57,31 +59,32 @@ function Pagination({ page, totalPages, onPageChange, className }: PaginationPro
             …
           </span>
         ) : (
-          <button
+          <Button
             key={value}
             type="button"
-            onClick={() => onPageChange(value)}
+            variant={value === page ? 'secondary' : 'ghost'}
+            size="xs"
             className={cn(
-              'inline-flex h-6 min-w-6 cursor-pointer items-center justify-center rounded border px-1.5 text-[11px] tabular-nums transition-colors',
-              value === page
-                ? 'border-border-strong bg-tertiary text-primary'
-                : 'border-border bg-transparent text-secondary hover:bg-hover hover:text-primary',
+              'h-6 min-w-6 justify-center px-1.5 text-[11px] tabular-nums',
+              value === page ? 'text-primary' : 'text-secondary',
             )}
+            onClick={() => onPageChange(value)}
           >
             {value}
-          </button>
+          </Button>
         ),
       )}
 
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="icon-xs"
         onClick={() => onPageChange(page + 1)}
         disabled={page >= totalPages}
-        className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded border border-border bg-transparent text-secondary transition-colors hover:bg-hover hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Next page"
       >
         <ChevronRight size={12} />
-      </button>
+      </Button>
     </div>
   );
 }

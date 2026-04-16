@@ -1,3 +1,5 @@
+import type { ShipcutDiagnosticsLevel } from './diagnostics';
+
 export type SourceType = 'youtube' | 'file';
 
 export type SourceInput = { type: 'youtube'; url: string } | { type: 'file'; filePath: string };
@@ -29,7 +31,33 @@ export type JobStage =
   | 'render_shorts'
   | 'publish'
   | 'completed'
+  | 'canceled'
   | 'failed';
+
+export type JobQueueState = 'idle' | 'running' | 'paused' | 'canceling';
+
+export type JobTaskKind = 'transcript' | 'analysis' | 'render_long' | 'render_short' | 'publish';
+
+export type JobTaskStatus = 'queued' | 'running' | 'completed' | 'failed' | 'canceled';
+
+export type JobTaskResource = 'transcript' | 'analysis' | 'render' | 'publish';
+
+export type ShipcutJobTask = {
+  id: string;
+  jobId: string;
+  kind: JobTaskKind;
+  status: JobTaskStatus;
+  resource: JobTaskResource;
+  title: string;
+  position: number;
+  payload: Record<string, unknown>;
+  error?: string;
+  processPid?: number;
+  createdAt: string;
+  updatedAt: string;
+  startedAt?: string;
+  finishedAt?: string;
+};
 
 export type TranscriptSource = 'youtube-subtitles' | 'youtube-auto-subs' | 'local-whisper';
 
@@ -85,7 +113,7 @@ export type LongformEditPlan = {
 
 export type ShortEditPlan = {
   id: string;
-  targetDurationSec: 15 | 30 | 60;
+  targetDurationSec: number;
   title: string;
   summary: string;
   startSec: number;
@@ -134,6 +162,7 @@ export type ShipcutJob = {
   createdAt: string;
   updatedAt: string;
   stage: JobStage;
+  queueState: JobQueueState;
   source: SourceInput;
   title: string;
   sourceDescription?: string;
@@ -195,12 +224,25 @@ export type TerminalExitEvent = {
   exitCode: number;
 };
 
+export type ShipcutMonitorEntry = {
+  id: string;
+  ts: string;
+  type: string;
+  level: ShipcutDiagnosticsLevel;
+  jobId?: string;
+  payload: Record<string, unknown>;
+};
+
 export type DesktopInvokeMap = {
   'jobs:list': { input: undefined; output: ShipcutJob[] };
   'jobs:get': { input: { jobId: string }; output: ShipcutJob | null };
   'jobs:create': { input: SourceInput; output: ShipcutJob };
   'jobs:run': { input: { jobId: string }; output: ShipcutJob };
   'jobs:retry': { input: { jobId: string }; output: ShipcutJob };
+  'jobs:pause': { input: { jobId: string }; output: ShipcutJob };
+  'jobs:resume': { input: { jobId: string }; output: ShipcutJob };
+  'jobs:cancel': { input: { jobId: string }; output: ShipcutJob };
+  'monitor:get': { input: { limit?: number } | undefined; output: ShipcutMonitorEntry[] };
   'settings:get': { input: undefined; output: ShipcutSettings };
   'settings:update': { input: Partial<ShipcutSettings>; output: ShipcutSettings };
   'cli:status': { input: undefined; output: ShipcutCliStatus };
@@ -223,6 +265,7 @@ export type ShipcutAPI = {
     channel: T,
     args: DesktopInvokeMap[T]['input'],
   ): Promise<DesktopInvokeMap[T]['output']>;
+  onMonitorEntry(listener: (payload: ShipcutMonitorEntry) => void): () => void;
   onTerminalData(listener: (payload: TerminalDataEvent) => void): () => void;
   onTerminalExit(listener: (payload: TerminalExitEvent) => void): () => void;
 };

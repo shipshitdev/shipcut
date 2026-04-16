@@ -22,6 +22,7 @@ export function migrate(db: DatabaseSync): void {
       thumbnail_url TEXT,
       workspace_dir TEXT NOT NULL,
       stage TEXT NOT NULL,
+      queue_state TEXT NOT NULL DEFAULT 'idle',
       error TEXT,
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
       updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
@@ -147,6 +148,32 @@ export function migrate(db: DatabaseSync): void {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS monitor_entries (
+      id TEXT PRIMARY KEY,
+      ts TEXT NOT NULL,
+      type TEXT NOT NULL,
+      level TEXT NOT NULL,
+      job_id TEXT,
+      payload_json TEXT NOT NULL DEFAULT '{}'
+    );
+
+    CREATE TABLE IF NOT EXISTS job_tasks (
+      id TEXT PRIMARY KEY,
+      job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      status TEXT NOT NULL,
+      resource TEXT NOT NULL,
+      title TEXT NOT NULL,
+      position INTEGER NOT NULL,
+      payload_json TEXT NOT NULL DEFAULT '{}',
+      error TEXT,
+      process_pid INTEGER,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+      started_at TEXT,
+      finished_at TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
@@ -162,7 +189,18 @@ export function migrate(db: DatabaseSync): void {
     CREATE INDEX IF NOT EXISTS idx_renders_job ON renders(job_id, position);
     CREATE INDEX IF NOT EXISTS idx_publish_artifacts_job ON publish_artifacts(job_id, position);
     CREATE INDEX IF NOT EXISTS idx_activities_job ON activities(job_id, position);
+    CREATE INDEX IF NOT EXISTS idx_monitor_entries_ts ON monitor_entries(ts DESC, id DESC);
+    CREATE INDEX IF NOT EXISTS idx_monitor_entries_job ON monitor_entries(job_id, ts DESC);
+    CREATE INDEX IF NOT EXISTS idx_job_tasks_job ON job_tasks(job_id, position);
+    CREATE INDEX IF NOT EXISTS idx_job_tasks_status ON job_tasks(status, resource, position);
 
     INSERT OR IGNORE INTO schema_version (version) VALUES (1);
   `);
+
+  const jobColumns = db
+    .prepare(`SELECT name FROM pragma_table_info('jobs') WHERE name = 'queue_state'`)
+    .all() as { name: string }[];
+  if (jobColumns.length === 0) {
+    db.exec(`ALTER TABLE jobs ADD COLUMN queue_state TEXT NOT NULL DEFAULT 'idle'`);
+  }
 }

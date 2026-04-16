@@ -6,18 +6,25 @@ import {
   DEFAULT_PUBLISH_UPLOAD_URLS,
   createDefaultPublishIntegrations,
   nowIso,
+  sanitizePersistedMonitorPayload,
   shipcutJobSchema,
   shipcutSettingsSchema,
   type HighlightCandidate,
+  type JobQueueState,
+  type JobTaskKind,
+  type JobTaskResource,
+  type JobTaskStatus,
   type JobActivityEntry,
   type LongformEditPlan,
   type NarrativeSection,
   type PublishArtifact,
   type RenderArtifact,
+  type ShipcutJobTask,
   type ShipcutJob,
   type ShipcutPublishIntegrations,
   type ShipcutSettings,
   type ShortEditPlan,
+  type ShipcutMonitorEntry,
   type SourceInput,
   type TranscriptArtifact,
   type TranscriptSegment,
@@ -38,6 +45,7 @@ type JobRow = {
   thumbnail_url: string | null;
   workspace_dir: string;
   stage: ShipcutJob['stage'];
+  queue_state: ShipcutJob['queueState'];
   error: string | null;
   created_at: string;
   updated_at: string;
@@ -171,6 +179,34 @@ type ActivityRow = {
   created_at: string;
 };
 
+type MonitorEntryRow = {
+  id: string;
+  ts: string;
+  type: string;
+  level: ShipcutMonitorEntry['level'];
+  job_id: string | null;
+  payload_json: string;
+};
+
+type JobTaskRow = {
+  id: string;
+  job_id: string;
+  kind: JobTaskKind;
+  status: JobTaskStatus;
+  resource: JobTaskResource;
+  title: string;
+  position: number;
+  payload_json: string;
+  error: string | null;
+  process_pid: number | null;
+  created_at: string;
+  updated_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+};
+
+const MAX_PERSISTED_MONITOR_ENTRIES = 5_000;
+
 function ensureDir(dir: string): void {
   fs.mkdirSync(dir, { recursive: true });
 }
@@ -247,6 +283,10 @@ function normalizeSettings(settings: Partial<ShipcutSettings>): ShipcutSettings 
   });
 }
 
+function isActiveQueueState(queueState: JobQueueState): boolean {
+  return queueState === 'running' || queueState === 'canceling';
+}
+
 function readLegacyStore(filePath: string): LegacyStoreShape {
   if (!fs.existsSync(filePath)) {
     return { jobs: [], settings: normalizeSettings(DEFAULT_SETTINGS) };
@@ -260,7 +300,13 @@ function readLegacyStore(filePath: string): LegacyStoreShape {
 
   return {
     jobs: Array.isArray(parsed.jobs)
-      ? parsed.jobs.map((job) => shipcutJobSchema.parse(job))
+      ? parsed.jobs.map((job) => {
+          const legacyJob = job as Partial<ShipcutJob>;
+          return shipcutJobSchema.parse({
+            ...legacyJob,
+            queueState: legacyJob.queueState ?? 'idle',
+          });
+        })
       : [],
     settings: normalizeSettings(rawSettings),
   };
@@ -316,6 +362,35 @@ function deleteJobChildren(db: DatabaseSync, jobId: string): void {
   db.prepare('DELETE FROM transcript_segments WHERE job_id = ?').run(jobId);
   db.prepare('DELETE FROM transcripts WHERE job_id = ?').run(jobId);
   db.prepare('DELETE FROM activities WHERE job_id = ?').run(jobId);
+}
+
+function deleteJobTasks(db: DatabaseSync, jobId: string): void {
+  db.prepare('DELETE FROM job_tasks WHERE job_id = ?').run(jobId);
+}
+
+function writeJobTasks(db: DatabaseSync, tasks: ShipcutJobTask[]): void {
+  for (const task of tasks) {
+    db.prepare(
+      `INSERT INTO job_tasks
+       (id, job_id, kind, status, resource, title, position, payload_json, error, process_pid, created_at, updated_at, started_at, finished_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      task.id,
+      task.jobId,
+      task.kind,
+      task.status,
+      task.resource,
+      task.title,
+      task.position,
+      JSON.stringify(task.payload),
+      task.error ?? null,
+      task.processPid ?? null,
+      task.createdAt,
+      task.updatedAt,
+      task.startedAt ?? null,
+      task.finishedAt ?? null,
+    );
+  }
 }
 
 function writeActivities(db: DatabaseSync, job: ShipcutJob): void {
@@ -545,8 +620,8 @@ function persistJobAggregate(db: DatabaseSync, job: ShipcutJob): void {
 
     db.prepare(
       `INSERT INTO jobs
-       (id, source_id, title, source_description, thumbnail_url, workspace_dir, stage, error, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       (id, source_id, title, source_description, thumbnail_url, workspace_dir, stage, queue_state, error, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          source_id = excluded.source_id,
          title = excluded.title,
@@ -554,6 +629,7 @@ function persistJobAggregate(db: DatabaseSync, job: ShipcutJob): void {
          thumbnail_url = excluded.thumbnail_url,
          workspace_dir = excluded.workspace_dir,
          stage = excluded.stage,
+         queue_state = excluded.queue_state,
          error = excluded.error,
          created_at = excluded.created_at,
          updated_at = excluded.updated_at`,
@@ -565,6 +641,7 @@ function persistJobAggregate(db: DatabaseSync, job: ShipcutJob): void {
       job.thumbnailUrl ?? null,
       job.workspaceDir,
       job.stage,
+      job.queueState,
       job.error ?? null,
       job.createdAt,
       job.updatedAt,
@@ -732,6 +809,53 @@ function readActivities(db: DatabaseSync, jobId: string): JobActivityEntry[] {
   }));
 }
 
+function readMonitorEntries(db: DatabaseSync, limit: number): ShipcutMonitorEntry[] {
+  const safeLimit = Math.max(0, Math.floor(limit));
+  if (safeLimit === 0) return [];
+
+  return asRows<MonitorEntryRow>(
+    db
+      .prepare(
+        `SELECT *
+         FROM (
+           SELECT * FROM monitor_entries
+           ORDER BY ts DESC, id DESC
+           LIMIT ?
+         )
+         ORDER BY ts ASC, id ASC`,
+      )
+      .all(safeLimit),
+  ).map((row) => ({
+    id: row.id,
+    ts: row.ts,
+    type: row.type,
+    level: row.level,
+    jobId: row.job_id ?? undefined,
+    payload: safeJsonParse<Record<string, unknown>>(row.payload_json, {}),
+  }));
+}
+
+function readJobTasks(db: DatabaseSync, jobId: string): ShipcutJobTask[] {
+  return asRows<JobTaskRow>(
+    db.prepare('SELECT * FROM job_tasks WHERE job_id = ? ORDER BY position ASC, created_at ASC').all(jobId),
+  ).map((row) => ({
+    id: row.id,
+    jobId: row.job_id,
+    kind: row.kind,
+    status: row.status,
+    resource: row.resource,
+    title: row.title,
+    position: row.position,
+    payload: safeJsonParse<Record<string, unknown>>(row.payload_json, {}),
+    error: row.error ?? undefined,
+    processPid: row.process_pid ?? undefined,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    startedAt: row.started_at ?? undefined,
+    finishedAt: row.finished_at ?? undefined,
+  }));
+}
+
 export class JobStore {
   private readonly db: DatabaseSync;
   private readonly dataDir: string;
@@ -794,6 +918,7 @@ export class JobStore {
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       stage: row.stage,
+      queueState: row.queue_state,
       source,
       title: row.title,
       sourceDescription: row.source_description ?? undefined,
@@ -837,6 +962,7 @@ export class JobStore {
       createdAt: timestamp,
       updatedAt: timestamp,
       stage: 'queued',
+      queueState: 'idle',
       source,
       title,
       sourceDescription: metadata?.description?.trim() || undefined,
@@ -895,6 +1021,477 @@ export class JobStore {
     );
     writeSetting(this.db, 'app-settings', JSON.stringify(nextSettings));
     return nextSettings;
+  }
+
+  listMonitorEntries(limit = 500): ShipcutMonitorEntry[] {
+    return readMonitorEntries(this.db, limit);
+  }
+
+  listJobTasks(jobId: string): ShipcutJobTask[] {
+    return readJobTasks(this.db, jobId);
+  }
+
+  getTask(taskId: string): ShipcutJobTask | null {
+    const row = this.db.prepare('SELECT * FROM job_tasks WHERE id = ?').get(taskId);
+    if (!row) return null;
+    const task = asRow<JobTaskRow>(row);
+    return {
+      id: task.id,
+      jobId: task.job_id,
+      kind: task.kind,
+      status: task.status,
+      resource: task.resource,
+      title: task.title,
+      position: task.position,
+      payload: safeJsonParse<Record<string, unknown>>(task.payload_json, {}),
+      error: task.error ?? undefined,
+      processPid: task.process_pid ?? undefined,
+      createdAt: task.created_at,
+      updatedAt: task.updated_at,
+      startedAt: task.started_at ?? undefined,
+      finishedAt: task.finished_at ?? undefined,
+    };
+  }
+
+  replaceJobTasks(jobId: string, tasks: ShipcutJobTask[]): ShipcutJobTask[] {
+    transaction(this.db, () => {
+      deleteJobTasks(this.db, jobId);
+      writeJobTasks(
+        this.db,
+        tasks.map((task, index) => ({
+          ...task,
+          jobId,
+          position: index,
+        })),
+      );
+    });
+
+    return this.listJobTasks(jobId);
+  }
+
+  upsertTask(task: ShipcutJobTask): ShipcutJobTask {
+    const nextTask: ShipcutJobTask = {
+      ...task,
+      updatedAt: nowIso(),
+    };
+
+    this.db
+      .prepare(
+        `INSERT INTO job_tasks
+         (id, job_id, kind, status, resource, title, position, payload_json, error, process_pid, created_at, updated_at, started_at, finished_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           job_id = excluded.job_id,
+           kind = excluded.kind,
+           status = excluded.status,
+           resource = excluded.resource,
+           title = excluded.title,
+           position = excluded.position,
+           payload_json = excluded.payload_json,
+           error = excluded.error,
+           process_pid = excluded.process_pid,
+           created_at = excluded.created_at,
+           updated_at = excluded.updated_at,
+           started_at = excluded.started_at,
+           finished_at = excluded.finished_at`,
+      )
+      .run(
+        nextTask.id,
+        nextTask.jobId,
+        nextTask.kind,
+        nextTask.status,
+        nextTask.resource,
+        nextTask.title,
+        nextTask.position,
+        JSON.stringify(nextTask.payload),
+        nextTask.error ?? null,
+        nextTask.processPid ?? null,
+        nextTask.createdAt,
+        nextTask.updatedAt,
+        nextTask.startedAt ?? null,
+        nextTask.finishedAt ?? null,
+      );
+
+    return this.getTask(nextTask.id) ?? nextTask;
+  }
+
+  listRunnableTasks(): ShipcutJobTask[] {
+    const rows = asRows<JobTaskRow>(
+      this.db
+        .prepare(
+          `SELECT t.*
+           FROM job_tasks t
+           INNER JOIN jobs j ON j.id = t.job_id
+           WHERE t.status = 'queued'
+             AND j.queue_state = 'running'
+             AND j.stage NOT IN ('completed', 'failed', 'canceled')
+           ORDER BY j.created_at ASC, t.position ASC, t.created_at ASC`,
+        )
+        .all(),
+    );
+
+    return rows.map((row) => ({
+      id: row.id,
+      jobId: row.job_id,
+      kind: row.kind,
+      status: row.status,
+      resource: row.resource,
+      title: row.title,
+      position: row.position,
+      payload: safeJsonParse<Record<string, unknown>>(row.payload_json, {}),
+      error: row.error ?? undefined,
+      processPid: row.process_pid ?? undefined,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      startedAt: row.started_at ?? undefined,
+      finishedAt: row.finished_at ?? undefined,
+    }));
+  }
+
+  listRunningTasks(): ShipcutJobTask[] {
+    return asRows<JobTaskRow>(
+      this.db.prepare(`SELECT * FROM job_tasks WHERE status = 'running' ORDER BY updated_at ASC`).all(),
+    ).map((row) => ({
+      id: row.id,
+      jobId: row.job_id,
+      kind: row.kind,
+      status: row.status,
+      resource: row.resource,
+      title: row.title,
+      position: row.position,
+      payload: safeJsonParse<Record<string, unknown>>(row.payload_json, {}),
+      error: row.error ?? undefined,
+      processPid: row.process_pid ?? undefined,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      startedAt: row.started_at ?? undefined,
+      finishedAt: row.finished_at ?? undefined,
+    }));
+  }
+
+  claimTask(taskId: string): ShipcutJobTask | null {
+    const timestamp = nowIso();
+    const result = this.db
+      .prepare(
+        `UPDATE job_tasks
+         SET status = 'running',
+             updated_at = ?,
+             started_at = COALESCE(started_at, ?),
+             finished_at = NULL,
+             error = NULL
+         WHERE id = ?
+           AND status = 'queued'`,
+      )
+      .run(timestamp, timestamp, taskId);
+
+    if (Number(result.changes ?? 0) === 0) return null;
+    return this.getTask(taskId);
+  }
+
+  updateTaskProcess(taskId: string, processPid: number | null): ShipcutJobTask | null {
+    const timestamp = nowIso();
+    this.db
+      .prepare(
+        `UPDATE job_tasks
+         SET process_pid = ?,
+             updated_at = ?
+         WHERE id = ?`,
+      )
+      .run(processPid, timestamp, taskId);
+
+    return this.getTask(taskId);
+  }
+
+  completeTask(taskId: string): ShipcutJobTask | null {
+    const timestamp = nowIso();
+    this.db
+      .prepare(
+        `UPDATE job_tasks
+         SET status = 'completed',
+             process_pid = NULL,
+             updated_at = ?,
+             finished_at = ?
+         WHERE id = ?`,
+      )
+      .run(timestamp, timestamp, taskId);
+
+    return this.getTask(taskId);
+  }
+
+  requeueTask(taskId: string, error?: string): ShipcutJobTask | null {
+    const timestamp = nowIso();
+    this.db
+      .prepare(
+        `UPDATE job_tasks
+         SET status = 'queued',
+             process_pid = NULL,
+             updated_at = ?,
+             started_at = NULL,
+             finished_at = NULL,
+             error = ?
+         WHERE id = ?`,
+      )
+      .run(timestamp, error ?? null, taskId);
+
+    return this.getTask(taskId);
+  }
+
+  failTask(taskId: string, error: string): ShipcutJobTask | null {
+    const timestamp = nowIso();
+    this.db
+      .prepare(
+        `UPDATE job_tasks
+         SET status = 'failed',
+             process_pid = NULL,
+             updated_at = ?,
+             finished_at = ?,
+             error = ?
+         WHERE id = ?`,
+      )
+      .run(timestamp, timestamp, error, taskId);
+
+    return this.getTask(taskId);
+  }
+
+  cancelTask(taskId: string, error?: string): ShipcutJobTask | null {
+    const timestamp = nowIso();
+    this.db
+      .prepare(
+        `UPDATE job_tasks
+         SET status = 'canceled',
+             process_pid = NULL,
+             updated_at = ?,
+             finished_at = ?,
+             error = ?
+         WHERE id = ?`,
+      )
+      .run(timestamp, timestamp, error ?? null, taskId);
+
+    return this.getTask(taskId);
+  }
+
+  cancelQueuedTasks(jobId: string, error = 'Canceled by user'): number {
+    const result = this.db
+      .prepare(
+        `UPDATE job_tasks
+         SET status = 'canceled',
+             updated_at = ?,
+             finished_at = ?,
+             error = ?
+         WHERE job_id = ?
+           AND status = 'queued'`,
+      )
+      .run(nowIso(), nowIso(), error, jobId);
+
+    return Number(result.changes ?? 0);
+  }
+
+  setJobQueueState(jobId: string, queueState: JobQueueState): ShipcutJob | null {
+    const job = this.getJob(jobId);
+    if (!job) return null;
+    return this.upsertJob({
+      ...job,
+      queueState,
+    });
+  }
+
+  resetJobForQueue(jobId: string, detail: string): ShipcutJob | null {
+    const job = this.getJob(jobId);
+    if (!job) return null;
+
+    return this.upsertJob({
+      ...job,
+      stage: 'queued',
+      queueState: 'running',
+      transcript: undefined,
+      sections: [],
+      highlights: [],
+      longformPlan: undefined,
+      shortsPlans: [],
+      renders: [],
+      publishArtifacts: [],
+      error: undefined,
+      activity: [
+        ...job.activity,
+        {
+          id: crypto.randomUUID(),
+          kind: 'system',
+          title: 'Pipeline queued',
+          detail,
+          createdAt: nowIso(),
+        },
+      ],
+    });
+  }
+
+  pauseJob(jobId: string, detail: string): ShipcutJob | null {
+    const job = this.getJob(jobId);
+    if (!job) return null;
+
+    return this.upsertJob({
+      ...job,
+      queueState: 'paused',
+      activity: [
+        ...job.activity,
+        {
+          id: crypto.randomUUID(),
+          kind: 'system',
+          title: 'Pipeline paused',
+          detail,
+          createdAt: nowIso(),
+        },
+      ],
+    });
+  }
+
+  resumeJob(jobId: string, detail: string): ShipcutJob | null {
+    const job = this.getJob(jobId);
+    if (!job) return null;
+
+    return this.upsertJob({
+      ...job,
+      queueState: 'running',
+      activity: [
+        ...job.activity,
+        {
+          id: crypto.randomUUID(),
+          kind: 'system',
+          title: 'Pipeline resumed',
+          detail,
+          createdAt: nowIso(),
+        },
+      ],
+    });
+  }
+
+  requestCancelJob(jobId: string, detail: string): ShipcutJob | null {
+    const job = this.getJob(jobId);
+    if (!job) return null;
+
+    return this.upsertJob({
+      ...job,
+      queueState: 'canceling',
+      activity: [
+        ...job.activity,
+        {
+          id: crypto.randomUUID(),
+          kind: 'attention',
+          title: 'Cancel requested',
+          detail,
+          createdAt: nowIso(),
+        },
+      ],
+    });
+  }
+
+  finalizeCanceledJob(jobId: string, detail: string): ShipcutJob | null {
+    const job = this.getJob(jobId);
+    if (!job) return null;
+
+    return this.upsertJob({
+      ...job,
+      stage: 'canceled',
+      queueState: 'idle',
+      error: undefined,
+      activity: [
+        ...job.activity,
+        {
+          id: crypto.randomUUID(),
+          kind: 'attention',
+          title: 'Pipeline canceled',
+          detail,
+          createdAt: nowIso(),
+        },
+      ],
+    });
+  }
+
+  pruneNoisyMonitorEntries(): number {
+    const result = this.db
+      .prepare(
+        `DELETE FROM monitor_entries
+         WHERE type = 'command.output'
+            OR type LIKE 'ipc.%'
+            OR level = 'debug'`,
+      )
+      .run();
+
+    return Number(result.changes ?? 0);
+  }
+
+  recordMonitorEntry(entry: ShipcutMonitorEntry): ShipcutMonitorEntry {
+    transaction(this.db, () => {
+      this.db
+        .prepare(
+          `INSERT INTO monitor_entries (id, ts, type, level, job_id, payload_json)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET
+             ts = excluded.ts,
+             type = excluded.type,
+             level = excluded.level,
+             job_id = excluded.job_id,
+             payload_json = excluded.payload_json`,
+        )
+        .run(
+          entry.id,
+          entry.ts,
+          entry.type,
+          entry.level,
+          entry.jobId ?? null,
+          JSON.stringify(sanitizePersistedMonitorPayload(entry.payload)),
+        );
+
+      this.db
+        .prepare(
+          `DELETE FROM monitor_entries
+           WHERE id IN (
+             SELECT id FROM monitor_entries
+             ORDER BY ts DESC, id DESC
+             LIMIT -1 OFFSET ?
+           )`,
+        )
+        .run(MAX_PERSISTED_MONITOR_ENTRIES);
+    });
+
+    return entry;
+  }
+
+  repairInterruptedJobs(
+    detail = 'ShipCut closed or crashed while this queue was still running. Resume to continue from the cached workspace.',
+  ): ShipcutJob[] {
+    const runningTasks = this.listRunningTasks();
+    const repairedTaskIds = new Set<string>();
+
+    for (const task of runningTasks) {
+      this.requeueTask(task.id, 'Recovered after app restart');
+      repairedTaskIds.add(task.jobId);
+    }
+
+    const repaired: ShipcutJob[] = [];
+
+    for (const job of this.listJobs()) {
+      if (!isActiveQueueState(job.queueState) && !repairedTaskIds.has(job.id)) continue;
+
+      repaired.push(
+        this.upsertJob({
+          ...job,
+          queueState: 'paused',
+          activity: [
+            ...job.activity,
+            {
+              id: crypto.randomUUID(),
+              kind: 'attention',
+              title: 'Pipeline interrupted',
+              detail,
+              createdAt: nowIso(),
+            },
+          ],
+          error: undefined,
+        }),
+      );
+    }
+
+    return repaired;
   }
 }
 

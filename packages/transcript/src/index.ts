@@ -10,11 +10,17 @@ export type TranscriptResolution = {
   transcript: TranscriptArtifact;
 };
 
+export type ResolveTranscriptOptions = {
+  signal?: AbortSignal;
+  onSpawn?: (pid: number) => void;
+};
+
 export async function resolveTranscript(
   input: SourceInput,
   repoRoot: string,
   workspaceDir: string,
   diagnostics?: ShipcutDiagnosticsSink,
+  options: ResolveTranscriptOptions = {},
 ): Promise<TranscriptResolution> {
   fs.mkdirSync(workspaceDir, { recursive: true });
   const prepared = await prepareSourceMedia(input, workspaceDir, diagnostics);
@@ -32,6 +38,7 @@ export async function resolveTranscript(
     repoRoot,
     workspaceDir,
     diagnostics,
+    options,
   );
   return { prepared, transcript };
 }

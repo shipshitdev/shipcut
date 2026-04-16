@@ -1,28 +1,21 @@
 import type { ShipcutJob } from '@shipcut/shared';
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, DollarSign, Film, Folder, Sparkles } from '@shipcut/ui';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  DollarSign,
+  Film,
+  Sparkles,
+  StatCard,
+} from '@shipcut/ui';
 
 type CostsViewProps = {
   jobs: ShipcutJob[];
   onSelectJob: (jobId: string) => void;
 };
-
-type StatCardProps = {
-  label: string;
-  value: number | string;
-  subtitle: string;
-};
-
-function StatCard({ label, value, subtitle }: StatCardProps) {
-  return (
-    <Card className="h-full">
-      <CardContent className="p-5 pt-5">
-        <div className="text-3xl font-semibold text-primary">{value}</div>
-        <div className="mt-1 text-xs tracking-[0.12em] text-secondary uppercase">{label}</div>
-        <div className="mt-2 text-[11px] text-muted">{subtitle}</div>
-      </CardContent>
-    </Card>
-  );
-}
 
 function estimateWorkUnits(job: ShipcutJob): number {
   return (
@@ -45,57 +38,38 @@ export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-primary">
-      <div className="flex items-center justify-between border-b border-border px-6 py-4">
+      <div className="flex items-center justify-between border-b border-line px-6 py-4">
         <div>
           <h1 className="text-base font-semibold text-primary">Costs</h1>
           <p className="text-xs text-muted">
-            ShipCut does not record billed token usage yet. This view mirrors ShipCode&apos;s workflow
-            shell with local workload summaries until real cost telemetry is wired.
+            Render time, transcript load, and publish pressure per source.
           </p>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-6 py-6">
         <div className="flex max-w-5xl flex-col gap-6">
-          <Card className="border-dashed">
-            <CardHeader>
-              <CardTitle>Telemetry Status</CardTitle>
-              <CardDescription>
-                No provider billing pipeline exists in ShipCut today. These cards show workload pressure,
-                output volume, and likely expensive sources so the layout matches ShipCode without fake dollar numbers.
-              </CardDescription>
-            </CardHeader>
-          </Card>
-
-          <div className="flex gap-4">
-            <div className="min-w-0 flex-1">
-              <StatCard
-                label="Sources"
-                value={orderedJobs.length}
-                subtitle="Tracked source workspaces in this desktop app."
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <StatCard
-                label="Work Units"
-                value={totalWorkUnits}
-                subtitle="Composite estimate from sections, highlights, renders, publishes, and events."
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <StatCard
-                label="Rendered Outputs"
-                value={totalRenders}
-                subtitle="Long cuts and shorts already generated."
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <StatCard
-                label="Avg / Source"
-                value={averageWorkUnits}
-                subtitle="Mean workload units per source."
-              />
-            </div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <StatCard
+              label="Sources"
+              value={orderedJobs.length}
+              subtitle="Tracked source workspaces."
+            />
+            <StatCard
+              label="Work Units"
+              value={totalWorkUnits}
+              subtitle="Composite load across sections, highlights, renders, and publishes."
+            />
+            <StatCard
+              label="Rendered Outputs"
+              value={totalRenders}
+              subtitle="Long cuts and shorts generated."
+            />
+            <StatCard
+              label="Avg / Source"
+              value={averageWorkUnits}
+              subtitle="Mean work units per source."
+            />
           </div>
 
           <Card>
@@ -105,7 +79,7 @@ export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
             </CardHeader>
             <CardContent className="pt-0">
               {orderedJobs.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-xs text-muted">
+                <div className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-xs text-muted">
                   No sources yet. Add a source to start building cost telemetry context.
                 </div>
               ) : (
@@ -124,13 +98,13 @@ export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
                           <div className="min-w-0 flex-1 text-left">
                             <div className="truncate text-sm font-medium text-primary">{job.title}</div>
                             <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-secondary">
-                              <span className="rounded-md border border-border bg-tertiary px-2 py-1">
+                              <span className="rounded-md border border-line bg-tertiary px-2 py-1">
                                 {estimateWorkUnits(job)} units
                               </span>
-                              <span className="rounded-md border border-border bg-tertiary px-2 py-1">
+                              <span className="rounded-md border border-line bg-tertiary px-2 py-1">
                                 {job.renders.length} renders
                               </span>
-                              <span className="rounded-md border border-border bg-tertiary px-2 py-1">
+                              <span className="rounded-md border border-line bg-tertiary px-2 py-1">
                                 {job.publishArtifacts.length} publish bundles
                               </span>
                             </div>
@@ -151,7 +125,7 @@ export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
               </CardHeader>
               <CardContent className="pt-0">
                 {totalRenders === 0 ? (
-                  <div className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-xs text-muted">
+                  <div className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-xs text-muted">
                     No renders yet.
                   </div>
                 ) : (
@@ -189,7 +163,7 @@ export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
               </CardHeader>
               <CardContent className="pt-0">
                 {totalPublishBundles === 0 ? (
-                  <div className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-xs text-muted">
+                  <div className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-xs text-muted">
                     No publish bundles yet.
                   </div>
                 ) : (

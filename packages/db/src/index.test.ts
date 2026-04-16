@@ -37,7 +37,7 @@ describe('JobStore', () => {
       transcript: {
         language: 'en',
         source: 'youtube-subtitles',
-        sourcePath: '/tmp/transcript.vtt',
+        sourcePath: '/repo/tmp/transcript.vtt',
         segments: [
           {
             id: 'segment-1',
@@ -123,11 +123,11 @@ describe('JobStore', () => {
           id: 'render-long',
           kind: 'longform',
           target: PublishTarget.YouTubeLong,
-          outputPath: '/tmp/long.mp4',
+          outputPath: '/repo/tmp/long.mp4',
           durationSec: 120,
           title: 'Long cut',
           description: 'Long cut description',
-          captionPath: '/tmp/long.srt',
+          captionPath: '/repo/tmp/long.srt',
           thumbnailText: 'Founder Story',
         },
       ],
@@ -136,8 +136,8 @@ describe('JobStore', () => {
           target: PublishTarget.YouTubeLong,
           uploadUrl: 'https://studio.youtube.com/channel/UC/videos/upload',
           status: 'ready',
-          artifactPath: '/tmp/long.mp4',
-          metadataPath: '/tmp/long.json',
+          artifactPath: '/repo/tmp/long.mp4',
+          metadataPath: '/repo/tmp/long.json',
         },
       ],
       activity: [
@@ -154,7 +154,7 @@ describe('JobStore', () => {
 
     expect(updated.stage).toBe('completed');
     expect(updated.transcript?.segments).toHaveLength(2);
-    expect(updated.renders[0]?.captionPath).toBe('/tmp/long.srt');
+    expect(updated.renders[0]?.captionPath).toBe('/repo/tmp/long.srt');
     expect(updated.publishArtifacts).toHaveLength(1);
     expect(updated.activity).toHaveLength(2);
 
@@ -188,9 +188,10 @@ describe('JobStore', () => {
           createdAt: '2026-04-16T10:00:00.000Z',
           updatedAt: '2026-04-16T10:05:00.000Z',
           stage: 'completed',
-          source: { type: 'file', filePath: '/tmp/source.mp4' },
+          queueState: 'idle',
+          source: { type: 'file', filePath: '/repo/tmp/source.mp4' },
           title: 'Imported job',
-          workspaceDir: '/tmp/workspaces/job-1',
+          workspaceDir: '/repo/tmp/workspaces/job-1',
           sections: [],
           highlights: [],
           shortsPlans: [],
@@ -255,5 +256,148 @@ describe('JobStore', () => {
       .filter((entry) => entry.startsWith('shipcut.db.json'));
     expect(remainingJsonFiles.some((entry) => entry.includes('.bak.'))).toBe(true);
     expect(remainingJsonFiles).not.toContain('shipcut.db.json');
+  });
+
+  it('stores monitor history in sqlite and returns the newest window in chronological order', () => {
+    const { store } = createTempStore();
+    openStores.push(store);
+
+    store.recordMonitorEntry({
+      id: 'monitor-1',
+      ts: '2026-04-16T17:00:00.000Z',
+      type: 'pipeline.started',
+      level: 'info',
+      jobId: 'job-1',
+      payload: { stage: 'ingest' },
+    });
+    store.recordMonitorEntry({
+      id: 'monitor-2',
+      ts: '2026-04-16T17:00:01.000Z',
+      type: 'pipeline.failed',
+      level: 'error',
+      jobId: 'job-1',
+      payload: { error: 'boom' },
+    });
+    store.recordMonitorEntry({
+      id: 'monitor-3',
+      ts: '2026-04-16T17:00:02.000Z',
+      type: 'command.output',
+      level: 'debug',
+      jobId: 'job-1',
+      payload: { text: 'stderr tail' },
+    });
+
+    const latest = store.listMonitorEntries(2);
+
+    expect(latest).toHaveLength(2);
+    expect(latest.map((entry) => entry.id)).toEqual(['monitor-2', 'monitor-3']);
+    expect(latest[0]?.payload.error).toBe('boom');
+    expect(latest[1]?.payload.text).toBe('stderr tail');
+  });
+
+  it('can prune noisy debug and output monitor history from sqlite', () => {
+    const { store } = createTempStore();
+    openStores.push(store);
+
+    store.recordMonitorEntry({
+      id: 'monitor-event',
+      ts: '2026-04-16T17:00:00.000Z',
+      type: 'pipeline.started',
+      level: 'info',
+      jobId: 'job-1',
+      payload: {},
+    });
+    store.recordMonitorEntry({
+      id: 'monitor-output',
+      ts: '2026-04-16T17:00:01.000Z',
+      type: 'command.output',
+      level: 'debug',
+      jobId: 'job-1',
+      payload: { text: 'frame=1' },
+    });
+    store.recordMonitorEntry({
+      id: 'monitor-ipc',
+      ts: '2026-04-16T17:00:02.000Z',
+      type: 'ipc.completed',
+      level: 'info',
+      payload: { channel: 'jobs:list' },
+    });
+
+    expect(store.pruneNoisyMonitorEntries()).toBe(2);
+    expect(store.listMonitorEntries(10).map((entry) => entry.id)).toEqual(['monitor-event']);
+  });
+
+  it('sanitizes persisted monitor payloads before writing them to sqlite', () => {
+    const { store } = createTempStore();
+    openStores.push(store);
+
+    store.recordMonitorEntry({
+      id: 'monitor-large',
+      ts: '2026-04-16T17:00:00.000Z',
+      type: 'pipeline.failed',
+      level: 'error',
+      jobId: 'job-1',
+      payload: {
+        error: 'x'.repeat(10_000),
+      },
+    });
+
+    const [entry] = store.listMonitorEntries(1);
+    expect(entry?.id).toBe('monitor-large');
+    expect(typeof entry?.payload.error).toBe('string');
+    expect(String(entry?.payload.error)).toContain('[truncated');
+  });
+
+  it('repairs interrupted in-flight jobs without touching queued work', () => {
+    const { store } = createTempStore();
+    openStores.push(store);
+
+    const queued = store.createJob({ type: 'file', filePath: '/repo/tmp/queued.mp4' });
+    const running = store.createJob({ type: 'file', filePath: '/repo/tmp/running.mp4' });
+
+    const runningJob = store.upsertJob({
+      ...running,
+      stage: 'transcript',
+      queueState: 'running',
+      activity: [
+        ...running.activity,
+        {
+          id: 'activity-running',
+          kind: 'transcript',
+          title: 'Resolving transcript',
+          detail: 'In progress',
+          createdAt: '2026-04-16T12:00:00.000Z',
+        },
+      ],
+    });
+    store.upsertTask({
+      id: 'task-running',
+      jobId: runningJob.id,
+      kind: 'transcript',
+      status: 'running',
+      resource: 'transcript',
+      title: 'Resolve transcript',
+      position: 0,
+      payload: {},
+      createdAt: '2026-04-16T12:00:00.000Z',
+      updatedAt: '2026-04-16T12:00:00.000Z',
+      startedAt: '2026-04-16T12:00:00.000Z',
+    });
+
+    const repaired = store.repairInterruptedJobs('Recovered from crash');
+
+    expect(repaired).toHaveLength(1);
+    expect(repaired[0]?.id).toBe(running.id);
+    expect(store.getJob(queued.id)?.stage).toBe('queued');
+    expect(store.getJob(running.id)?.stage).toBe('transcript');
+    expect(store.getJob(running.id)?.queueState).toBe('paused');
+    expect(store.getJob(running.id)?.error).toBeUndefined();
+    expect(store.getJob(running.id)?.activity.at(-1)).toMatchObject({
+      kind: 'attention',
+      title: 'Pipeline interrupted',
+      detail: 'Recovered from crash',
+    });
+    expect(store.getTask('task-running')?.status).toBe('queued');
+    expect(store.getTask('task-running')?.error).toBe('Recovered after app restart');
   });
 });

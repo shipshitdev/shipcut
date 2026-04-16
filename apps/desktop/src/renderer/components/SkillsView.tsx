@@ -1,5 +1,5 @@
 import type { ShipcutSkill } from '@shipcut/shared';
-import { Badge, Button, cn } from '@shipcut/ui';
+import { Badge, Button, cn, Sparkles, Textarea } from '@shipcut/ui';
 import { useEffect, useMemo, useState } from 'react';
 
 type SkillsViewProps = {
@@ -57,15 +57,22 @@ export function SkillsView({ skills, onRefresh }: SkillsViewProps) {
 
   if (skills.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center text-sm text-secondary">
-        No local skills found.
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-primary py-16">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-tertiary">
+          <Sparkles size={18} className="text-muted" />
+        </div>
+        <div className="text-sm font-semibold text-primary">No local skills found</div>
+        <div className="max-w-xs text-center text-xs leading-5 text-muted">
+          Add markdown prompts under your project's <code className="font-mono">skills/</code> folder to
+          tune the pipeline.
+        </div>
       </div>
     );
   }
 
   return (
     <div className="flex flex-1 overflow-hidden bg-primary">
-      <aside className="w-[260px] shrink-0 overflow-y-auto border-r border-border bg-primary">
+      <aside className="w-[260px] shrink-0 overflow-y-auto border-r border-line bg-primary">
         <div className="p-4">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
             Pipeline Skills
@@ -86,7 +93,7 @@ export function SkillsView({ skills, onRefresh }: SkillsViewProps) {
                     className={cn(
                       'h-auto w-full justify-start rounded px-3 py-2 text-left text-[13px] border border-transparent whitespace-normal',
                       isActive
-                        ? 'bg-tertiary text-primary border-border'
+                        ? 'bg-tertiary text-primary border-line'
                         : 'text-secondary hover:bg-hover hover:text-primary',
                     )}
                   >
@@ -137,17 +144,26 @@ export function SkillsView({ skills, onRefresh }: SkillsViewProps) {
                 </div>
               </header>
 
-              <textarea
+              <Textarea
+                mono
                 value={draft}
                 onChange={(event) => {
                   setDraft(event.target.value);
                   setDraftDirty(true);
                 }}
-                spellCheck={false}
-                className="min-h-[560px] w-full rounded-md border border-border bg-secondary px-4 py-4 font-mono text-[12px] leading-relaxed text-primary outline-none focus:border-border-strong"
+                onKeyDown={(event) => {
+                  if ((event.metaKey || event.ctrlKey) && event.key === 's') {
+                    event.preventDefault();
+                    void handleSave();
+                  }
+                }}
+                className="min-h-[560px]"
               />
+              <div className="mt-1 text-right text-[10px] tracking-[0.18em] text-muted uppercase">
+                ⌘S to save
+              </div>
 
-              <div className="mt-4 rounded border border-border bg-secondary p-4">
+              <div className="mt-4 rounded border border-line bg-secondary p-4">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
                   File Path
                 </div>

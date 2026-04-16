@@ -1,5 +1,17 @@
 import type { ShipcutJob } from '@shipcut/shared';
-import { AlertCircle, Button, Card, CardContent } from '@shipcut/ui';
+import {
+  AlertCircle,
+  Card,
+  CardContent,
+  CheckCircle2,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@shipcut/ui';
+import { timeAgo } from '../lib/time';
 
 type InboxViewProps = {
   jobs: ShipcutJob[];
@@ -13,17 +25,6 @@ type InboxRow = {
   detail: string;
   createdAt: string;
 };
-
-function timeAgo(timestamp: string): string {
-  const seconds = Math.max(0, Math.floor((Date.now() - new Date(timestamp).getTime()) / 1000));
-  if (seconds < 60) return `${seconds}s ago`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
-}
 
 function buildInboxRows(jobs: ShipcutJob[]): InboxRow[] {
   const rows: InboxRow[] = [];
@@ -59,7 +60,7 @@ export function InboxView({ jobs, onSelectJob }: InboxViewProps) {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-primary">
-      <div className="flex items-center justify-between border-b border-border px-6 py-4">
+      <div className="flex items-center justify-between border-b border-line px-6 py-4">
         <div>
           <h1 className="text-base font-semibold text-primary">Inbox</h1>
           <p className="text-xs text-muted">Failures and manual attention items that still need a decision.</p>
@@ -69,32 +70,48 @@ export function InboxView({ jobs, onSelectJob }: InboxViewProps) {
       <div className="flex-1 overflow-y-auto px-6 py-6">
         <div className="flex max-w-5xl flex-col gap-4">
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-0">
               {rows.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-border px-4 py-6 text-center text-xs text-muted">
-                  Inbox clear. Nothing needs manual attention right now.
+                <div className="flex flex-col items-center justify-center gap-3 px-6 py-16">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-success/30 bg-success/10">
+                    <CheckCircle2 size={18} className="text-success" />
+                  </div>
+                  <div className="text-sm font-semibold text-primary">Inbox clear</div>
+                  <div className="max-w-xs text-center text-xs leading-5 text-muted">
+                    Failed jobs and manual attention items land here.
+                  </div>
                 </div>
               ) : (
-                <div className="space-y-2">
+                <Table>
+                  <TableHeader className="sr-only">
+                    <TableRow>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Notification</TableHead>
+                      <TableHead>Time</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                   {rows.map((row) => (
-                    <Button
+                    <TableRow
                       key={`${row.jobId}:${row.createdAt}:${row.title}`}
-                      variant="ghost"
-                      className="h-auto w-full justify-start rounded-lg border border-transparent px-3 py-3 font-normal hover:bg-hover"
+                      className="cursor-pointer hover:bg-hover"
                       onClick={() => onSelectJob(row.jobId)}
                     >
-                      <div className="flex w-full min-w-0 items-start gap-3">
+                      <TableCell className="w-px whitespace-nowrap pr-2 align-top pt-2.5">
                         <AlertCircle size={14} className="mt-0.5 shrink-0 text-danger" />
-                        <div className="min-w-0 flex-1 text-left">
-                          <div className="truncate text-sm font-medium text-primary">{row.title}</div>
-                          <div className="mt-1 truncate text-xs text-secondary">{row.jobTitle}</div>
-                          <div className="mt-1 line-clamp-2 text-xs leading-5 text-muted">{row.detail}</div>
-                        </div>
-                        <div className="shrink-0 text-[11px] text-muted">{timeAgo(row.createdAt)}</div>
-                      </div>
-                    </Button>
+                      </TableCell>
+                      <TableCell className="max-w-0 w-full">
+                        <div className="truncate text-[12px] font-medium text-primary">{row.title}</div>
+                        <div className="truncate text-[11px] text-secondary">{row.jobTitle}</div>
+                        <div className="truncate text-[11px] text-muted">{row.detail}</div>
+                      </TableCell>
+                      <TableCell className="w-px whitespace-nowrap text-right text-[10px] text-muted align-top pt-2.5">
+                        {timeAgo(row.createdAt)}
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </div>
+                  </TableBody>
+                </Table>
               )}
             </CardContent>
           </Card>

@@ -6,17 +6,24 @@ import {
   type ShipcutDiagnosticsSink,
 } from '@shipcut/shared';
 
+export type RunCommandOptions = {
+  signal?: AbortSignal;
+  onSpawn?: (pid: number) => void;
+};
+
 export function runCommand(
   command: string,
   args: string[],
   cwd?: string,
   diagnostics?: ShipcutDiagnosticsSink,
+  options?: RunCommandOptions,
 ): Promise<{ stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
     const startedAt = Date.now();
     const proc = spawn(command, args, {
       cwd,
       stdio: ['ignore', 'pipe', 'pipe'],
+      signal: options?.signal,
     });
 
     let stdout = '';
@@ -46,11 +53,39 @@ export function runCommand(
     };
 
     proc.stdout.on('data', (chunk) => {
-      stdout += chunk.toString();
+      const text = chunk.toString();
+      stdout += text;
+      emitDiagnostic(diagnostics, {
+        type: 'command.output',
+        level: 'debug',
+        payload: {
+          command,
+          args,
+          cwd,
+          stream: 'stdout',
+          text: truncateDiagnosticText(text, 2000),
+        },
+      });
     });
 
+    if (typeof proc.pid === 'number') {
+      options?.onSpawn?.(proc.pid);
+    }
+
     proc.stderr.on('data', (chunk) => {
-      stderr += chunk.toString();
+      const text = chunk.toString();
+      stderr += text;
+      emitDiagnostic(diagnostics, {
+        type: 'command.output',
+        level: 'debug',
+        payload: {
+          command,
+          args,
+          cwd,
+          stream: 'stderr',
+          text: truncateDiagnosticText(text, 2000),
+        },
+      });
     });
 
     proc.on('error', (error) => {

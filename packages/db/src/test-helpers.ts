@@ -1,9 +1,14 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { JobStore, closeDatabase } from './index';
 import { migrate } from './schema';
+
+function createTempDir(prefix: string): string {
+  const tempRoot = path.resolve(import.meta.dirname, '../../../tmp/tests/db');
+  fs.mkdirSync(tempRoot, { recursive: true });
+  return fs.mkdtempSync(path.join(tempRoot, prefix));
+}
 
 export function createTestDb(): DatabaseSync {
   const db = new DatabaseSync(':memory:');
@@ -13,7 +18,7 @@ export function createTestDb(): DatabaseSync {
 
 export function createTempStore(): { store: JobStore; dataDir: string } {
   closeDatabase();
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'shipcut-db-'));
+  const dataDir = createTempDir('shipcut-db-');
   return {
     store: new JobStore(dataDir),
     dataDir,

@@ -20,7 +20,11 @@ function DialogOverlay({
 }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
-      className={cn('fixed inset-0 z-50 bg-black/70 backdrop-blur-sm', className)}
+      className={cn(
+        'fixed inset-0 z-50 bg-black/70 backdrop-blur-sm',
+        'data-[state=open]:animate-overlay-in data-[state=closed]:animate-overlay-out',
+        className,
+      )}
       {...props}
     />
   );
@@ -36,7 +40,8 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-elevated p-6 shadow-2xl shadow-black/40',
+          'fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-elevated p-6 shadow-2xl shadow-black/40',
+          'data-[state=open]:animate-content-in data-[state=closed]:animate-content-out',
           className,
         )}
         {...props}

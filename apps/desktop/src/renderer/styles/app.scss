@@ -39,8 +39,8 @@
 }
 
 @theme inline {
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-hover: var(--accent-hover);
@@ -103,6 +103,61 @@
   -webkit-app-region: no-drag;
 }
 
+@keyframes shipcut-overlay-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes shipcut-overlay-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes shipcut-content-in {
+  from { opacity: 0; transform: translate(-50%, -50%) translateY(4px) scale(0.98); }
+  to   { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(1); }
+}
+
+@keyframes shipcut-content-out {
+  from { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(1); }
+  to   { opacity: 0; transform: translate(-50%, -50%) translateY(4px) scale(0.98); }
+}
+
+@keyframes shipcut-fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shipcut-pulse-ring {
+  0%   { transform: scale(1); opacity: 0.7; }
+  80%  { transform: scale(1.8); opacity: 0; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+@utility animate-overlay-in {
+  animation: shipcut-overlay-in 150ms ease-out both;
+}
+
+@utility animate-overlay-out {
+  animation: shipcut-overlay-out 120ms ease-in both;
+}
+
+@utility animate-content-in {
+  animation: shipcut-content-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility animate-content-out {
+  animation: shipcut-content-out 140ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@utility animate-fade-up {
+  animation: shipcut-fade-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@utility animate-pulse-ring {
+  animation: shipcut-pulse-ring 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
 @layer components {
   .shipcut-titlebar {
     position: relative;
@@ -119,53 +174,9 @@
     -webkit-app-region: drag;
   }
 
-  .shipcut-titlebar-center {
-    pointer-events: none;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    user-select: none;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    color: var(--text-secondary);
-  }
-
   .shipcut-titlebar-action-active {
     background-color: var(--bg-elevated);
     color: var(--text-primary);
-  }
-
-  .shipcut-page-frame {
-    margin: 0 auto;
-    display: flex;
-    max-width: 80rem;
-    flex-direction: column;
-    gap: calc(var(--spacing) * 6);
-  }
-
-  .shipcut-overview-stats {
-    display: grid;
-    gap: calc(var(--spacing) * 4);
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-  }
-
-  .shipcut-overview-panels,
-  .shipcut-skills-grid {
-    display: grid;
-    gap: calc(var(--spacing) * 6);
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-  }
-
-  @media (min-width: 900px) {
-    .shipcut-overview-stats {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .shipcut-overview-panels,
-    .shipcut-skills-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 }
 

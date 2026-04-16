@@ -15,6 +15,17 @@ export type YoutubeMetadata = {
   videoId: string | null;
 };
 
+const CACHED_SOURCE_EXTENSIONS = new Set([
+  '.mp4',
+  '.mov',
+  '.mkv',
+  '.m4v',
+  '.webm',
+  '.mp3',
+  '.wav',
+  '.m4a',
+]);
+
 function extractYoutubeVideoId(url: string): string | null {
   try {
     const parsed = new URL(url);
@@ -45,6 +56,24 @@ function parsePrintedLines(stdout: string): string[] {
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean);
+}
+
+export function findCachedSourceMediaPath(workspaceDir: string): string | null {
+  if (!fs.existsSync(workspaceDir)) return null;
+
+  const cached = fs
+    .readdirSync(workspaceDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => entry.name)
+    .filter((entry) => {
+      if (!entry.startsWith('source.')) return false;
+      if (entry.endsWith('.part')) return false;
+      return CACHED_SOURCE_EXTENSIONS.has(path.extname(entry).toLowerCase());
+    })
+    .sort()
+    .at(0);
+
+  return cached ? path.join(workspaceDir, cached) : null;
 }
 
 export async function fetchYoutubeMetadata(
@@ -94,6 +123,14 @@ export async function prepareSourceMedia(
     return {
       title: path.basename(input.filePath, path.extname(input.filePath)),
       sourceVideoPath: path.resolve(input.filePath),
+    };
+  }
+
+  const cachedSourceVideoPath = findCachedSourceMediaPath(workspaceDir);
+  if (cachedSourceVideoPath) {
+    return {
+      title: path.basename(cachedSourceVideoPath, path.extname(cachedSourceVideoPath)),
+      sourceVideoPath: cachedSourceVideoPath,
     };
   }
 

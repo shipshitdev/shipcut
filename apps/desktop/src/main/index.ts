@@ -1,11 +1,12 @@
 import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { getDatabase } from '@shipcut/db';
-import { runShipcutJob } from '@shipcut/pipeline';
+import { getDatabase, type JobStore } from '@shipcut/db';
 import {
   type DesktopInvokeMap,
   diagnosticErrorPayload,
+  shouldPersistMonitorHistory,
+  type ShipcutMonitorEntry,
   type ShipcutCliStatus,
   type ShipcutSkill,
   type TerminalExitEvent,
@@ -21,7 +22,13 @@ import {
   Menu,
   shell,
 } from 'electron';
-import log, { logEvent, logProcessOutput, shipcutDiagnostics } from './logger.service';
+import { DesktopJobQueue } from './job-queue';
+import log, {
+  logEvent,
+  logProcessOutput,
+  subscribeMonitorEntries,
+  shipcutDiagnostics,
+} from './logger.service';
 
 process.on('uncaughtException', (error) => {
   log.error('[main] uncaught exception:', error);
@@ -219,8 +226,30 @@ function resolveTerminalCwd(requestedCwd?: string): string {
   return dataDir();
 }
 
-function emitToRenderer(channel: 'terminal:data' | 'terminal:exit', payload: unknown): void {
+function emitToRenderer(
+  channel: 'monitor:entry' | 'terminal:data' | 'terminal:exit',
+  payload: unknown,
+): void {
   mainWindow?.webContents.send(channel, payload);
+}
+
+function countAttentionItems(jobs: ReturnType<JobStore['listJobs']>): number {
+  return jobs.reduce((count, job) => {
+    const failureCount = job.stage === 'failed' ? 1 : 0;
+    const attentionCount = job.activity.filter((entry) => entry.kind === 'attention').length;
+    return count + failureCount + attentionCount;
+  }, 0);
+}
+
+function refreshDockBadge(store: JobStore): void {
+  const count = countAttentionItems(store.listJobs());
+
+  if (process.platform === 'darwin' && app.dock) {
+    app.dock.setBadge(count > 0 ? String(count) : '');
+    return;
+  }
+
+  app.setBadgeCount(count);
 }
 
 function summarizeIpcArgs(args: unknown): Record<string, unknown> {
@@ -311,7 +340,7 @@ function createWindow(): BrowserWindow {
     height: 920,
     minWidth: 1100,
     minHeight: 720,
-    backgroundColor: '#09090b',
+    backgroundColor: '#050607',
     show: false,
     title: 'ShipCut',
     titleBarStyle: 'hiddenInset',
@@ -362,20 +391,28 @@ function createWindow(): BrowserWindow {
 
 function registerHandlers(): void {
   const store = getDatabase(dataDir());
+  const jobQueue = new DesktopJobQueue(store, repoRoot(), shipcutDiagnostics);
+  const prunedMonitorEntries = store.pruneNoisyMonitorEntries();
+  const unsubscribeMonitorEntries = subscribeMonitorEntries((entry: ShipcutMonitorEntry) => {
+    if (shouldPersistMonitorHistory(entry.type, entry.level)) {
+      store.recordMonitorEntry(entry);
+    }
+    emitToRenderer('monitor:entry', entry);
+  });
 
-  const runJob = async (jobId: string, trigger: 'run' | 'retry') => {
-    const startedAt = Date.now();
+  if (prunedMonitorEntries > 0) {
+    logEvent('monitor.history_pruned', {
+      count: prunedMonitorEntries,
+      reason: 'drop-output-and-debug-history',
+    });
+  }
+  jobQueue.start();
+  refreshDockBadge(store);
+
+  const runJob = (jobId: string, trigger: 'run' | 'retry') => {
     logEvent('job.requested', { jobId, trigger });
-    const job = await runShipcutJob(store, jobId, repoRoot(), {
-      diagnostics: shipcutDiagnostics,
-    });
-    logEvent('job.finished', {
-      jobId,
-      trigger,
-      stage: job.stage,
-      elapsedMs: Date.now() - startedAt,
-      error: job.error ?? null,
-    });
+    const job = jobQueue.runJob(jobId, trigger);
+    refreshDockBadge(store);
     return job;
   };
 
@@ -409,6 +446,7 @@ function registerHandlers(): void {
         sourceType: source.type,
         title: job.title,
       });
+      refreshDockBadge(store);
       return job;
     }
 
@@ -418,10 +456,27 @@ function registerHandlers(): void {
       sourceType: source.type,
       title: job.title,
     });
+    refreshDockBadge(store);
     return job;
   });
   registerInvokeHandler('jobs:run', (_event, args) => runJob(args.jobId, 'run'));
   registerInvokeHandler('jobs:retry', (_event, args) => runJob(args.jobId, 'retry'));
+  registerInvokeHandler('jobs:pause', (_event, args) => {
+    const job = jobQueue.pauseJob(args.jobId);
+    refreshDockBadge(store);
+    return job;
+  });
+  registerInvokeHandler('jobs:resume', (_event, args) => {
+    const job = jobQueue.resumeJob(args.jobId);
+    refreshDockBadge(store);
+    return job;
+  });
+  registerInvokeHandler('jobs:cancel', (_event, args) => {
+    const job = jobQueue.cancelJob(args.jobId);
+    refreshDockBadge(store);
+    return job;
+  });
+  registerInvokeHandler('monitor:get', (_event, args) => store.listMonitorEntries(args?.limit ?? 800));
   registerInvokeHandler('dialog:pick-video', async () => {
     const result = await dialog.showOpenDialog(requireMainWindow(), {
       properties: ['openFile'],
@@ -506,6 +561,14 @@ function registerHandlers(): void {
     closeTerminalSession(args.sessionId);
     return null;
   });
+
+  app.once('will-quit', () => {
+    jobQueue.stop();
+    store.repairInterruptedJobs(
+      'ShipCut closed while tasks were still running. Resume to continue from the cached workspace.',
+    );
+    unsubscribeMonitorEntries();
+  });
 }
 
 app.whenReady().then(() => {
@@ -565,11 +628,11 @@ app.whenReady().then(() => {
   ]);
   Menu.setApplicationMenu(menu);
   fs.mkdirSync(dataDir(), { recursive: true });
+  registerHandlers();
   logEvent('app.ready', {
     userData: app.getPath('userData'),
     dataDir: dataDir(),
   });
-  registerHandlers();
   createWindow();
 
   app.on('activate', () => {

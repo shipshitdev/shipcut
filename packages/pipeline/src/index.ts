@@ -144,6 +144,8 @@ export async function runShipcutJob(
       () => resolveTranscript(job.source, repoRoot, job.workspaceDir, diagnostics),
     );
     const { prepared, transcript } = transcriptResult;
+    const resolvedTitle =
+      prepared.title.trim() && prepared.title !== 'source' ? prepared.title : job.title;
     job = store.upsertJob({
       ...appendActivity(
         job,
@@ -151,7 +153,7 @@ export async function runShipcutJob(
         'Transcript ready',
         `${transcript.source} · ${transcript.segments.length} segments · ${formatElapsedMs(transcriptElapsedMs)}`,
       ),
-      title: prepared.title,
+      title: resolvedTitle,
       transcript,
     });
 
@@ -169,7 +171,12 @@ export async function runShipcutJob(
         transcriptSegments: transcript.segments.length,
         targetLongformSec: settings.longformTargetSec,
       },
-      () => buildNarrativePlan(job.title, transcript, settings.longformTargetSec),
+      () =>
+        buildNarrativePlan(job.title, transcript, settings.longformTargetSec, {
+          repoRoot,
+          workspaceDir: job.workspaceDir,
+          diagnostics,
+        }),
     );
     job = store.upsertJob({
       ...appendActivity(
@@ -236,11 +243,7 @@ export async function runShipcutJob(
       async () => {
         const renders = [];
         for (const plan of narrative.shortsPlans) {
-          const targets =
-            plan.targetDurationSec <= 30
-              ? enabledShortTargets
-              : enabledShortTargets.filter((target) => target !== PublishTarget.XTimeline);
-          for (const target of targets) {
+          for (const target of enabledShortTargets) {
             renders.push(
               await renderShort(prepared.sourceVideoPath, plan, job.workspaceDir, target, diagnostics),
             );

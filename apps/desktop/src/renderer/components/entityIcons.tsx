@@ -6,11 +6,12 @@ import type {
 import {
   Activity,
   AlertCircle,
+  Captions,
   cn,
   Film,
   Folder,
+  Send,
   Sparkles,
-  Upload,
 } from '@shipcut/ui';
 import { BsTwitterX } from 'react-icons/bs';
 import { FaInstagram, FaTiktok, FaYoutube } from 'react-icons/fa6';
@@ -69,7 +70,7 @@ const activityMeta: Record<JobActivityKind, IconMeta> = {
   },
   transcript: {
     label: 'Transcript',
-    icon: (className) => <FaYoutube className={className} />,
+    icon: (className) => <Captions className={className} size={14} />,
     frameClassName: 'border-sky-500/25 bg-sky-500/10',
     iconClassName: 'text-sky-300',
   },
@@ -87,7 +88,7 @@ const activityMeta: Record<JobActivityKind, IconMeta> = {
   },
   publish: {
     label: 'Publish',
-    icon: (className) => <Upload className={className} size={14} />,
+    icon: (className) => <Send className={className} size={14} />,
     frameClassName: 'border-fuchsia-500/25 bg-fuchsia-500/10',
     iconClassName: 'text-fuchsia-300',
   },
@@ -141,7 +142,7 @@ export function SocialPlatformChip({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em]',
+        'inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.18em]',
         meta.frameClassName,
         className,
       )}
@@ -216,7 +217,7 @@ export function ActivityKindChip({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em]',
+        'inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.18em]',
         meta.frameClassName,
         className,
       )}

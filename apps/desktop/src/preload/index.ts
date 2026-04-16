@@ -1,9 +1,21 @@
-import type { ShipcutAPI, TerminalDataEvent, TerminalExitEvent } from '@shipcut/shared';
+import type {
+  ShipcutAPI,
+  ShipcutMonitorEntry,
+  TerminalDataEvent,
+  TerminalExitEvent,
+} from '@shipcut/shared';
 import { contextBridge, ipcRenderer } from 'electron';
 
 const api: ShipcutAPI = {
   invoke(channel, args) {
     return ipcRenderer.invoke(channel, args);
+  },
+  onMonitorEntry(listener: (payload: ShipcutMonitorEntry) => void) {
+    const handler = (_event: Electron.IpcRendererEvent, payload: ShipcutMonitorEntry) => {
+      listener(payload);
+    };
+    ipcRenderer.on('monitor:entry', handler);
+    return () => ipcRenderer.removeListener('monitor:entry', handler);
   },
   onTerminalData(listener: (payload: TerminalDataEvent) => void) {
     const handler = (_event: Electron.IpcRendererEvent, payload: TerminalDataEvent) => {

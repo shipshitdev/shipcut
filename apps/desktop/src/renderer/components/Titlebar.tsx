@@ -59,8 +59,6 @@ export function Titlebar({
         )}
       </div>
 
-      <div className="shipcut-titlebar-center">ShipCut</div>
-
       <div className="flex items-center gap-2 app-region-no-drag">
         {!settingsOpen && (
           <Button

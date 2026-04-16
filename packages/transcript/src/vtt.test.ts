@@ -11,7 +11,7 @@ hello world
 
 00:00:05.000 --> 00:00:06.500
 second line`,
-      '/tmp/example.vtt',
+      '/repo/tmp/example.vtt',
     );
 
     expect(transcript.segments).toHaveLength(2);

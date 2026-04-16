@@ -1,5 +1,7 @@
 import type { JobActivityEntry, ShipcutJob } from '@shipcut/shared';
 import {
+  Activity,
+  Button,
   Card,
   CardContent,
   Table,
@@ -9,11 +11,13 @@ import {
   TableHeader,
   TableRow,
 } from '@shipcut/ui';
+import { timeAgo } from '../lib/time';
 import { ActivityKindMark } from './entityIcons';
 
 type ActivityViewProps = {
   jobs: ShipcutJob[];
   onSelectJob: (jobId: string) => void;
+  onCreateSource?: () => void;
 };
 
 type ActivityRow = {
@@ -22,18 +26,7 @@ type ActivityRow = {
   entry: JobActivityEntry;
 };
 
-function timeAgo(timestamp: string): string {
-  const seconds = Math.max(0, Math.floor((Date.now() - new Date(timestamp).getTime()) / 1000));
-  if (seconds < 60) return `${seconds}s ago`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
-}
-
-export function ActivityView({ jobs, onSelectJob }: ActivityViewProps) {
+export function ActivityView({ jobs, onSelectJob, onCreateSource }: ActivityViewProps) {
   const recentActivity: ActivityRow[] = jobs
     .flatMap((job) =>
       job.activity.map((entry) => ({
@@ -46,7 +39,7 @@ export function ActivityView({ jobs, onSelectJob }: ActivityViewProps) {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-primary">
-      <div className="flex items-center justify-between border-b border-border px-6 py-4">
+      <div className="flex items-center justify-between border-b border-line px-6 py-4">
         <div>
           <h1 className="text-base font-semibold text-primary">Activity</h1>
           <p className="text-xs text-muted">
@@ -60,8 +53,19 @@ export function ActivityView({ jobs, onSelectJob }: ActivityViewProps) {
           <Card>
             <CardContent className="p-0">
               {recentActivity.length === 0 ? (
-                <div className="mx-5 mb-5 rounded-lg border border-dashed border-border px-4 py-6 text-center text-xs text-muted">
-                  No activity yet. Start a source to populate the feed.
+                <div className="flex flex-col items-center justify-center gap-3 px-6 py-16">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-tertiary">
+                    <Activity size={18} className="text-muted" />
+                  </div>
+                  <div className="text-sm font-semibold text-primary">No activity yet</div>
+                  <div className="max-w-xs text-center text-xs leading-5 text-muted">
+                    Drop a source to start your first pipeline run.
+                  </div>
+                  {onCreateSource ? (
+                    <Button variant="secondary" size="sm" className="mt-1" onClick={onCreateSource}>
+                      New source
+                    </Button>
+                  ) : null}
                 </div>
               ) : (
                 <Table>
