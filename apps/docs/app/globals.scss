@@ -1,0 +1,36 @@
+/* ShipCut docs styling on top of nextra-theme-docs defaults */
+
+:root {
+  --nextra-primary-hue: 18deg;
+  --nextra-primary-saturation: 88%;
+}
+
+.nextra-sidebar-container {
+  border-right: 1px solid var(--x-color-gray-200);
+}
+
+article h1:first-child {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+article h1:first-child + p {
+  font-size: 1.05rem;
+  opacity: 0.75;
+  margin-top: 0;
+}
+
+article table {
+  font-size: 0.9rem;
+}
+
+article table th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0.65;
+  text-transform: uppercase;
+}

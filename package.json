@@ -9,12 +9,15 @@
   "scripts": {
     "build": "turbo run build",
     "clean": "turbo run clean",
+    "deploy:web": "bun run sync:docs && vercel deploy --cwd apps/web --prod --yes",
     "deps:update": "bunx npm-check-updates -u --deep && bun install",
     "dev": "turbo run dev",
     "dev:desktop": "turbo run dev --filter=@shipcut/desktop",
+    "dev:docs": "turbo run dev --filter=@shipcut/docs",
     "dev:web": "turbo run dev --filter=@shipcut/web",
     "lint": "turbo run lint",
     "lint:fix": "bunx biome check --write .",
+    "sync:docs": "sh scripts/sync-docs-to-web.sh",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck"
   },
@@ -25,5 +28,8 @@
     "turbo": "2.9.6",
     "typescript": "6.0.2",
     "vitest": "4.1.4"
+  },
+  "patchedDependencies": {
+    "nextra@4.6.1": "patches/nextra@4.6.1.patch"
   }
 }

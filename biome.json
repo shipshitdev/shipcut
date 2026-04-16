@@ -27,6 +27,7 @@
       "!**/bun.lock",
       "!**/.env",
       "!**/.env.*",
+      "!apps/web/public/docs",
       "!data"
     ]
   },

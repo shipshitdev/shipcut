@@ -138,6 +138,12 @@ export function Hero() {
 
           <div className="shipcut-web__actions">
             <Button asChild className="shipcut-web__button shipcut-web__button--primary">
+              <a href="/docs/getting-started">
+                Read the docs
+                <ArrowRight size={14} />
+              </a>
+            </Button>
+            <Button asChild className="shipcut-web__button shipcut-web__button--secondary">
               <a href="#visual-stack">
                 Open the visual stack
                 <ArrowRight size={14} />
