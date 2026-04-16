@@ -40,6 +40,9 @@ import { SourceModal } from './components/SourceModal';
 import { TerminalDock } from './components/TerminalDock';
 import { Titlebar } from './components/Titlebar';
 
+const DEFAULT_TERMINAL_HEIGHT = 240;
+const COLLAPSED_TERMINAL_HEIGHT = 44;
+
 async function refreshJobs(): Promise<ShipcutJob[]> {
   return window.shipcut.invoke('jobs:list', undefined);
 }
@@ -78,6 +81,7 @@ export function App() {
   const [view, setView] = useState<ShipcutAppView>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [terminalVisible, setTerminalVisible] = useState(false);
+  const [terminalCollapsed, setTerminalCollapsed] = useState(false);
   const [sourceModalOpen, setSourceModalOpen] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [settingsSection, setSettingsSection] = useState<ShipcutSettingsSection>('general');
@@ -86,7 +90,7 @@ export function App() {
   const [retryingJobId, setRetryingJobId] = useState<string | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(248);
-  const [terminalHeight, setTerminalHeight] = useState(240);
+  const [terminalHeight, setTerminalHeight] = useState(DEFAULT_TERMINAL_HEIGHT);
   const [fileDropActive, setFileDropActive] = useState(false);
 
   async function syncSettings(): Promise<void> {
@@ -276,6 +280,7 @@ export function App() {
     const onMove = (moveEvent: MouseEvent) => {
       const maxHeight = Math.max(320, window.innerHeight - 88);
       const nextValue = Math.min(maxHeight, Math.max(180, current + startY - moveEvent.clientY));
+      setTerminalCollapsed(false);
       setTerminalHeight(nextValue);
     };
 
@@ -291,21 +296,31 @@ export function App() {
   function toggleTerminal(): void {
     if (terminalVisible) {
       setTerminalVisible(false);
+      setTerminalCollapsed(false);
       return;
     }
 
-    setTerminalHeight(Math.max(320, window.innerHeight - 88));
+    setTerminalHeight(DEFAULT_TERMINAL_HEIGHT);
+    setTerminalCollapsed(false);
     setTerminalVisible(true);
   }
 
   function expandTerminal(): void {
-    setTerminalHeight(Math.max(320, window.innerHeight - 88));
+    setTerminalHeight(DEFAULT_TERMINAL_HEIGHT);
+    setTerminalCollapsed(false);
+    setTerminalVisible(true);
+  }
+
+  function collapseTerminal(): void {
+    setTerminalCollapsed(true);
+    setTerminalVisible(true);
   }
 
   function openSettings(section: ShipcutSettingsSection = 'general'): void {
     setSettingsSection(section);
     setSettingsVisible(true);
     setTerminalVisible(false);
+    setTerminalCollapsed(false);
   }
 
   function closeSettings(): void {
@@ -433,8 +448,10 @@ export function App() {
           {terminalVisible && !settingsVisible ? (
             <TerminalDock
               job={activeJob}
-              height={terminalHeight}
+              collapsed={terminalCollapsed}
+              height={terminalCollapsed ? COLLAPSED_TERMINAL_HEIGHT : terminalHeight}
               onClose={() => setTerminalVisible(false)}
+              onCollapse={collapseTerminal}
               onExpand={expandTerminal}
               onResizeMouseDown={(event) => startVerticalResize(event, terminalHeight)}
             />

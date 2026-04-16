@@ -9,12 +9,14 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import { Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
-import { Badge, Button, ChevronDown, ChevronUp, MoreHorizontal, Plus, X } from '@shipcut/ui';
+import { Badge, Button, ChevronDown, ChevronUp, Plus, X } from '@shipcut/ui';
 
 type TerminalDockProps = {
   job: ShipcutJob | null;
+  collapsed: boolean;
   height: number;
   onClose: () => void;
+  onCollapse: () => void;
   onExpand: () => void;
   onResizeMouseDown: (event: ReactMouseEvent<HTMLButtonElement>) => void;
 };
@@ -26,7 +28,7 @@ function readCssColor(name: string, fallback: string): string {
 
 function buildTerminalTheme() {
   return {
-    background: readCssColor('--bg-secondary', '#0c0d10'),
+    background: readCssColor('--bg-primary', '#050607'),
     foreground: readCssColor('--text-secondary', '#b4b4bc'),
     cursor: readCssColor('--text-primary', '#f4f4f5'),
     selectionBackground: 'rgba(244, 244, 245, 0.18)',
@@ -49,7 +51,15 @@ function buildTerminalTheme() {
   };
 }
 
-export function TerminalDock({ job, height, onClose, onExpand, onResizeMouseDown }: TerminalDockProps) {
+export function TerminalDock({
+  job,
+  collapsed,
+  height,
+  onClose,
+  onCollapse,
+  onExpand,
+  onResizeMouseDown,
+}: TerminalDockProps) {
   const [session, setSession] = useState<TerminalSessionInfo | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const termRef = useRef<Terminal | null>(null);
@@ -178,7 +188,7 @@ export function TerminalDock({ job, height, onClose, onExpand, onResizeMouseDown
     const terminal = termRef.current;
     const fitAddon = fitRef.current;
     const current = sessionRef.current;
-    if (!terminal || !fitAddon || !current) return;
+    if (!terminal || !fitAddon || !current || collapsed) return;
 
     fitAddon.fit();
     void window.shipcut.invoke('terminal:resize', {
@@ -186,7 +196,7 @@ export function TerminalDock({ job, height, onClose, onExpand, onResizeMouseDown
       cols: terminal.cols,
       rows: terminal.rows,
     });
-  }, [height]);
+  }, [collapsed, height]);
 
   useEffect(() => {
     return () => {
@@ -200,22 +210,19 @@ export function TerminalDock({ job, height, onClose, onExpand, onResizeMouseDown
     await reconnectRef.current?.();
   }
 
-  async function clearTerminalBuffer(): Promise<void> {
-    termRef.current?.clear();
-    await restartTerminalSession();
-  }
-
   return (
-    <div className="flex shrink-0 flex-col border-t border-border bg-secondary" style={{ height }}>
-      <Button
-        type="button"
-        variant="ghost"
-        aria-label="Resize terminal dock"
-        className="h-1 w-full shrink-0 rounded-none p-0 cursor-ns-resize transition-colors hover:bg-white/20"
-        onMouseDown={onResizeMouseDown}
-      />
+    <div className="flex shrink-0 flex-col border-t border-white/8 bg-primary" style={{ height }}>
+      {!collapsed ? (
+        <Button
+          type="button"
+          variant="ghost"
+          aria-label="Resize terminal dock"
+          className="h-1 w-full shrink-0 rounded-none p-0 cursor-ns-resize transition-colors hover:bg-white/10"
+          onMouseDown={onResizeMouseDown}
+        />
+      ) : null}
 
-      <div className="flex items-center justify-between border-b border-border px-4 py-2">
+      <div className="flex items-center justify-between border-b border-white/8 bg-primary px-4 py-2">
         <div className="min-w-0">
           <div className="text-[11px] font-medium tracking-[0.18em] text-muted uppercase">
             Terminal
@@ -225,66 +232,60 @@ export function TerminalDock({ job, height, onClose, onExpand, onResizeMouseDown
           </div>
         </div>
         <div className="flex items-center gap-1.5">
-          <Badge>{job ? 'job' : 'workspace'}</Badge>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="h-6 w-6 rounded-sm hover:bg-elevated"
-            onClick={() => void restartTerminalSession()}
-            title="New terminal session"
-            aria-label="New terminal session"
-          >
-            <Plus size={14} className="text-primary" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="h-6 w-6 rounded-sm hover:bg-elevated"
-            onClick={() => void clearTerminalBuffer()}
-            title="Reset terminal"
-            aria-label="Reset terminal"
-          >
-            <ChevronDown size={14} className="text-primary" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="h-6 w-6 rounded-sm hover:bg-elevated"
-            onClick={() => void clearTerminalBuffer()}
-            title="Terminal actions"
-            aria-label="Terminal actions"
-          >
-            <MoreHorizontal size={14} className="text-primary" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="h-6 w-6 rounded-sm hover:bg-elevated"
-            onClick={onExpand}
-            title="Expand terminal"
-            aria-label="Expand terminal"
-          >
-            <ChevronUp size={14} className="text-primary" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="h-6 w-6 rounded-sm hover:bg-elevated"
-            onClick={onClose}
-            title="Close terminal"
-            aria-label="Close terminal"
-          >
-            <X size={14} className="text-primary" />
-          </Button>
+          {collapsed ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="h-6 w-6 rounded-sm hover:bg-elevated"
+              onClick={onExpand}
+              title="Expand terminal"
+              aria-label="Expand terminal"
+            >
+              <ChevronUp size={14} className="text-primary" />
+            </Button>
+          ) : (
+            <>
+              <Badge>{job ? 'job' : 'workspace'}</Badge>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="h-6 w-6 rounded-sm hover:bg-elevated"
+                onClick={() => void restartTerminalSession()}
+                title="New terminal session"
+                aria-label="New terminal session"
+              >
+                <Plus size={14} className="text-primary" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="h-6 w-6 rounded-sm hover:bg-elevated"
+                onClick={onCollapse}
+                title="Collapse terminal"
+                aria-label="Collapse terminal"
+              >
+                <ChevronDown size={14} className="text-primary" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="h-6 w-6 rounded-sm hover:bg-elevated"
+                onClick={onClose}
+                title="Close terminal"
+                aria-label="Close terminal"
+              >
+                <X size={14} className="text-primary" />
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      <div className={`relative min-h-0 flex-1 overflow-hidden ${collapsed ? 'hidden' : ''}`}>
         <div ref={containerRef} className="absolute inset-0" />
       </div>
     </div>
