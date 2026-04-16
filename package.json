@@ -9,7 +9,7 @@
   "scripts": {
     "build": "turbo run build",
     "clean": "turbo run clean",
-    "deploy:web": "bun run sync:docs && vercel deploy --cwd apps/web --prod --yes",
+    "deploy:web": "sh scripts/deploy-web.sh",
     "deps:update": "bunx npm-check-updates -u --deep && bun install",
     "dev": "turbo run dev",
     "dev:desktop": "turbo run dev --filter=@shipcut/desktop",

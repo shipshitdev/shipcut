@@ -7,4 +7,5 @@ export default withNextra({
   reactStrictMode: true,
   basePath: docsBasePath,
   output: 'export',
+  trailingSlash: true,
 });
