@@ -1,0 +1,28 @@
+{
+  "name": "@shipcut/pipeline",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shipcut/db": "workspace:*",
+    "@shipcut/media": "workspace:*",
+    "@shipcut/publish": "workspace:*",
+    "@shipcut/shared": "workspace:*",
+    "@shipcut/story": "workspace:*",
+    "@shipcut/transcript": "workspace:*"
+  }
+}

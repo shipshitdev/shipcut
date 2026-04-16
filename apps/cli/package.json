@@ -1,0 +1,40 @@
+{
+  "name": "@shipshitdev/shipcut",
+  "version": "0.0.1",
+  "description": "Desktop-first AI video repurposing pipeline.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "shipcut": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "clean": "rm -rf dist",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shipcut/db": "workspace:*",
+    "@shipcut/media": "workspace:*",
+    "@shipcut/pipeline": "workspace:*",
+    "@shipcut/publish": "workspace:*",
+    "@shipcut/shared": "workspace:*",
+    "@shipcut/story": "workspace:*",
+    "@shipcut/transcript": "workspace:*",
+    "commander": "14.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "25.6.0",
+    "tsup": "8.5.1",
+    "typescript": "6.0.2"
+  }
+}

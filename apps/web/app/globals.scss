@@ -1,0 +1,413 @@
+:root {
+  --bg-primary: #050607;
+  --bg-secondary: #0c0d10;
+  --bg-tertiary: #131518;
+  --bg-hover: #20232a;
+  --text-primary: #f4f4f5;
+  --text-secondary: #b4b4bc;
+  --text-muted: #6b6b78;
+  --signal: #38bdf8;
+}
+
+@theme {
+  --color-border: #2a2e36;
+  --color-accent: #fafafa;
+  --color-accent-hover: #e4e4e7;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", monospace;
+}
+
+@utility bg-primary {
+  background-color: var(--bg-primary);
+}
+
+@utility bg-secondary {
+  background-color: var(--bg-secondary);
+}
+
+@utility bg-tertiary {
+  background-color: var(--bg-tertiary);
+}
+
+@utility bg-hover {
+  background-color: var(--bg-hover);
+}
+
+@utility text-primary {
+  color: var(--text-primary);
+}
+
+@utility text-secondary {
+  color: var(--text-secondary);
+}
+
+@utility text-muted {
+  color: var(--text-muted);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 24%),
+    radial-gradient(circle at top right, rgba(255, 255, 255, 0.08), transparent 20%),
+    linear-gradient(180deg, #050607 0%, #050607 100%);
+}
+
+body::after {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.035;
+  content: '';
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.7s ease-out;
+}
+
+.shipcut-web {
+  position: relative;
+  width: min(1280px, calc(100vw - 48px));
+  margin: 0 auto;
+  padding: 56px 0 104px;
+}
+
+.shipcut-web::before {
+  position: absolute;
+  inset: 24px 0 auto;
+  z-index: -1;
+  height: 480px;
+  content: '';
+  background:
+    radial-gradient(circle at 12% 28%, rgba(56, 189, 248, 0.18), transparent 26%),
+    radial-gradient(circle at 78% 18%, rgba(245, 158, 11, 0.12), transparent 22%),
+    radial-gradient(circle at 88% 58%, rgba(52, 211, 153, 0.12), transparent 20%);
+  filter: blur(12px);
+}
+
+.shipcut-web__hero,
+.shipcut-web__gallery,
+.shipcut-web__feature-grid,
+.shipcut-web__detail-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.shipcut-web__hero {
+  align-items: center;
+}
+
+.shipcut-web__hero-copy,
+.shipcut-web__hero-visual,
+.shipcut-web__gallery-card,
+.shipcut-web__feature-card,
+.shipcut-web__detail-card {
+  animation: fadeInUp 0.7s ease-out;
+}
+
+.shipcut-web__signal-row,
+.shipcut-web__actions,
+.shipcut-web__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.shipcut-web__title {
+  max-width: 920px;
+  margin-top: 28px;
+  color: var(--text-primary);
+  font-size: clamp(3.1rem, 6.2vw, 6.1rem);
+  line-height: 0.92;
+  letter-spacing: -0.07em;
+}
+
+.shipcut-web__lede {
+  max-width: 720px;
+  margin-top: 22px;
+  color: var(--text-secondary);
+  font-size: 19px;
+  line-height: 1.75;
+}
+
+.shipcut-web__actions {
+  margin-top: 30px;
+}
+
+.shipcut-web__chips {
+  margin-top: 22px;
+}
+
+.shipcut-web__chip {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 7px 12px;
+  color: var(--text-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.shipcut-web__chip--dim {
+  color: var(--text-secondary);
+}
+
+.shipcut-web__button {
+  min-height: 42px;
+  border-radius: 999px;
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+
+.shipcut-web__button--primary {
+  background: linear-gradient(135deg, #fafafa 0%, #d8fbff 100%);
+  color: #050607;
+}
+
+.shipcut-web__button--secondary {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-primary);
+}
+
+.shipcut-web__button:hover {
+  transform: translateY(-1px);
+}
+
+.shipcut-web__hero-visual {
+  display: grid;
+  gap: 16px;
+}
+
+.shipcut-web__hero-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.shipcut-web__monitor,
+.shipcut-web__gallery-card,
+.shipcut-web__feature-card,
+.shipcut-web__detail-card {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(180deg, rgba(18, 21, 26, 0.96), rgba(10, 12, 15, 0.98)),
+    var(--bg-secondary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 30px 80px rgba(0, 0, 0, 0.28);
+}
+
+.shipcut-web__monitor {
+  border-radius: 28px;
+}
+
+.shipcut-web__monitor-content,
+.shipcut-web__gallery-card-content {
+  padding: 0;
+}
+
+.shipcut-web__monitor-image,
+.shipcut-web__gallery-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shipcut-web__monitor-caption,
+.shipcut-web__gallery-copy {
+  padding: 18px 20px 20px;
+}
+
+.shipcut-web__monitor-caption span,
+.shipcut-web__panel-label,
+.shipcut-web__step span {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.shipcut-web__monitor-caption strong,
+.shipcut-web__gallery-copy h2,
+.shipcut-web__feature-title,
+.shipcut-web__detail-title {
+  display: block;
+  margin-top: 10px;
+  color: var(--text-primary);
+  font-size: 22px;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.shipcut-web__monitor-caption p,
+.shipcut-web__gallery-copy p,
+.shipcut-web__feature-text,
+.shipcut-web__detail-text,
+.shipcut-web__benefit,
+.shipcut-web__step p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.shipcut-web__monitor-caption p,
+.shipcut-web__gallery-copy p {
+  margin-top: 8px;
+}
+
+.shipcut-web__gallery,
+.shipcut-web__feature-grid,
+.shipcut-web__detail-grid {
+  margin-top: 72px;
+}
+
+.shipcut-web__gallery-card {
+  border-radius: 24px;
+}
+
+.shipcut-web__gallery-image-wrap {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.shipcut-web__gallery-image-wrap::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  content: '';
+  background: linear-gradient(180deg, transparent, rgba(5, 6, 7, 0.82));
+}
+
+.shipcut-web__check-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  list-style: none;
+}
+
+.shipcut-web__check-list li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.shipcut-web__check-list svg {
+  color: #38bdf8;
+}
+
+.shipcut-web__feature-card,
+.shipcut-web__detail-card {
+  border-radius: 24px;
+}
+
+.shipcut-web__feature-header,
+.shipcut-web__detail-header {
+  padding: 24px 24px 8px;
+}
+
+.shipcut-web__feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(245, 158, 11, 0.12));
+  color: var(--text-primary);
+}
+
+.shipcut-web__feature-text,
+.shipcut-web__detail-text {
+  margin-top: 10px;
+}
+
+.shipcut-web__step-list,
+.shipcut-web__benefit-grid {
+  display: grid;
+  gap: 14px;
+  padding: 8px 24px 24px;
+}
+
+.shipcut-web__step,
+.shipcut-web__benefit {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0)),
+    rgba(0, 0, 0, 0.22);
+  padding: 16px;
+}
+
+.shipcut-web__step p {
+  margin-top: 8px;
+}
+
+@media (min-width: 980px) {
+  .shipcut-web__hero {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  }
+
+  .shipcut-web__hero-visual {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  }
+
+  .shipcut-web__gallery,
+  .shipcut-web__feature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .shipcut-web__detail-grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  .shipcut-web__benefit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 979px) {
+  .shipcut-web {
+    width: min(100vw - 30px, 1280px);
+    padding: 34px 0 80px;
+  }
+
+  .shipcut-web__title {
+    margin-top: 22px;
+    line-height: 0.98;
+  }
+
+  .shipcut-web__lede {
+    font-size: 17px;
+  }
+}
