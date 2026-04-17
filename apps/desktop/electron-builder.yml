@@ -1,0 +1,19 @@
+appId: dev.shipshit.shipcut
+productName: ShipCut
+artifactName: "${productName}-${version}-${arch}.${ext}"
+directories:
+  output: out
+files:
+  - dist/**/*
+  - package.json
+mac:
+  target:
+    - dmg
+    - zip
+  category: public.app-category.video
+  hardenedRuntime: true
+linux:
+  target:
+    - AppImage
+    - deb
+  category: AudioVideo

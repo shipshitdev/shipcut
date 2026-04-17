@@ -1,6 +1,6 @@
 # Getting Started
 
-ShipCut is currently a repo-first product. The web app is the public landing/docs surface, while the desktop app and CLI run from the monorepo.
+ShipCut ships in two local forms: a desktop app for the full GUI workflow, and a CLI for headless runs.
 
 ## Prerequisites
 
@@ -12,15 +12,28 @@ ShipCut is currently a repo-first product. The web app is the public landing/doc
 
 The local transcription fallback installs `faster-whisper` on demand through `uv`.
 
-## Install dependencies
+## Install the desktop app
 
 ```bash
-git clone git@github.com:shipshitdev/shipcut.git
+brew tap shipshitdev/tap
+brew install --cask shipcut
+```
+
+## Run the CLI
+
+```bash
+npx @shipshitdev/shipcut process --youtube-url "https://www.youtube.com/watch?v=..."
+```
+
+## Install from source
+
+```bash
+git clone https://github.com/shipshitdev/shipcut.git
 cd shipcut
 bun install
 ```
 
-## Run the web app
+## Run the web app from source
 
 ```bash
 bun run dev:web
@@ -28,7 +41,7 @@ bun run dev:web
 
 The marketing/docs site runs on `http://localhost:3001`.
 
-## Run the desktop app
+## Run the desktop app from source
 
 ```bash
 bun run dev:desktop
@@ -36,17 +49,10 @@ bun run dev:desktop
 
 The desktop renderer is the main working surface for local jobs: overview, inbox, activity, costs, settings, skills, job details, and a terminal dock.
 
-## Run the CLI
+## Run the CLI from source
 
 ```bash
-# Process a YouTube source
 bun run apps/cli/src/index.ts process --youtube-url "https://www.youtube.com/watch?v=..."
-
-# Or process a local MP4
-bun run apps/cli/src/index.ts process --file "/path/to/video.mp4"
-
-# List known local jobs
-bun run apps/cli/src/index.ts list
 ```
 
 ## Output model

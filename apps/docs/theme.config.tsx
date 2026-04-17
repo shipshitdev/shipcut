@@ -1,3 +1,4 @@
+import { ShipCutLogoMark } from '@shipcut/ui';
 import { Navbar } from 'nextra-theme-docs';
 
 const config = {
@@ -9,7 +10,12 @@ const config = {
   },
   navbar: (
     <Navbar
-      logo={<span style={{ fontWeight: 700, letterSpacing: '-0.02em' }}>ShipCut</span>}
+      logo={
+        <span style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+          <ShipCutLogoMark size={30} />
+          <span style={{ fontWeight: 700, letterSpacing: '-0.02em' }}>ShipCut</span>
+        </span>
+      }
       projectLink="https://github.com/shipshitdev/shipcut"
     />
   ),

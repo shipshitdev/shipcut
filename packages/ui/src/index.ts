@@ -3,12 +3,12 @@ export {
   AlertCircle,
   ArrowRight,
   Captions,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Check,
   Clock3,
   DollarSign,
   Download,
@@ -38,6 +38,8 @@ export {
   Workflow,
   X,
 } from 'lucide-react';
+export type { ShipCutLogoMarkProps } from './brand/ShipCutLogoMark';
+export { ShipCutLogoMark } from './brand/ShipCutLogoMark';
 export { cn } from './lib/utils';
 export { Badge } from './primitives/badge';
 export { Button } from './primitives/button';
@@ -88,5 +90,5 @@ export {
   TableRow,
 } from './primitives/table';
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './primitives/tabs';
-export { Textarea } from './primitives/textarea';
 export type { TextareaProps } from './primitives/textarea';
+export { Textarea } from './primitives/textarea';

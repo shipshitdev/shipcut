@@ -1,5 +1,7 @@
+import { readdir } from 'node:fs/promises';
+import path from 'node:path';
 import type { Metadata } from 'next';
-import { generateStaticParamsFor, importPage } from 'nextra/pages';
+import { importPage } from 'nextra/pages';
 import type { ComponentType, ReactNode } from 'react';
 
 import { useMDXComponents } from '../../mdx-components';
@@ -8,7 +10,42 @@ type PageProps = {
   params: Promise<{ mdxPath?: string[] }>;
 };
 
-export const generateStaticParams = generateStaticParamsFor('mdxPath');
+export const dynamicParams = false;
+
+const CONTENT_DIR = path.join(process.cwd(), 'content');
+
+async function collectDocRoutes(dir: string, parentSegments: string[] = []): Promise<string[][]> {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const routes: string[][] = [];
+
+  for (const entry of entries) {
+    if (entry.name.startsWith('_')) {
+      continue;
+    }
+
+    if (entry.isDirectory()) {
+      routes.push(
+        ...(await collectDocRoutes(path.join(dir, entry.name), [...parentSegments, entry.name])),
+      );
+      continue;
+    }
+
+    if (!entry.isFile() || !entry.name.endsWith('.mdx')) {
+      continue;
+    }
+
+    const slug = entry.name.replace(/\.mdx$/, '');
+    routes.push(slug === 'index' ? parentSegments : [...parentSegments, slug]);
+  }
+
+  return routes;
+}
+
+export async function generateStaticParams() {
+  const routes = await collectDocRoutes(CONTENT_DIR);
+
+  return routes.map((mdxPath) => ({ mdxPath }));
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const resolvedParams = await params;

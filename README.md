@@ -47,3 +47,27 @@ skills/
 - uv
 
 The local transcription fallback installs `faster-whisper` on demand through `uv`.
+
+## Install
+
+**Desktop app (macOS, Homebrew):**
+
+```bash
+brew tap shipshitdev/tap
+brew install --cask shipcut
+```
+
+**CLI (Node.js >= 22.5.0):**
+
+```bash
+npx @shipshitdev/shipcut process --youtube-url "https://www.youtube.com/watch?v=..."
+```
+
+**From source:**
+
+```bash
+git clone https://github.com/shipshitdev/shipcut
+cd shipcut
+bun install
+bun run dev:desktop
+```

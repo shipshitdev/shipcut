@@ -1,7 +1,7 @@
 'use client';
 
+import { ShipCutLogoMark } from '@shipcut/ui';
 import { useEffect, useState } from 'react';
-import { LogoMark } from './LogoMark';
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -23,11 +23,14 @@ export function Header() {
           href="/"
           className="flex items-center gap-3 text-sm font-medium tracking-[0.18em] text-primary uppercase"
         >
-          <LogoMark className="h-8 w-8 shrink-0" />
+          <ShipCutLogoMark className="h-8 w-8 shrink-0" />
           ShipCut
         </a>
         <div className="flex items-center gap-6 text-sm">
-          <a href="/docs/getting-started" className="text-secondary transition-colors hover:text-primary">
+          <a
+            href="/docs/getting-started"
+            className="text-secondary transition-colors hover:text-primary"
+          >
             Docs
           </a>
           <a

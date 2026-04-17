@@ -1,11 +1,11 @@
-import { LogoMark } from './LogoMark';
+import { ShipCutLogoMark } from '@shipcut/ui';
 
 export function Footer() {
   return (
     <footer className="px-6 py-8">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 border-t border-white/8 pt-6 text-sm text-muted sm:flex-row">
         <div className="flex items-center gap-3">
-          <LogoMark className="h-6 w-6 shrink-0" />
+          <ShipCutLogoMark className="h-6 w-6 shrink-0" />
           <a
             href="https://shipshit.dev"
             target="_blank"
@@ -27,10 +27,10 @@ export function Footer() {
           >
             GitHub
           </a>
-          <a href="#" className="transition-colors hover:text-secondary">
+          <a href="/privacy" className="transition-colors hover:text-secondary">
             Privacy
           </a>
-          <a href="#" className="transition-colors hover:text-secondary">
+          <a href="/terms" className="transition-colors hover:text-secondary">
             Terms
           </a>
         </div>

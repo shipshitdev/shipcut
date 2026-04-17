@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "build": "next build",
-    "dev": "sh -c 'next dev -p \"${PORT:-3101}\"'",
+    "dev": "node ../../scripts/dev-docs.mjs",
     "start": "next start",
     "coverage": "vitest run --coverage",
     "test": "vitest run"
   },
   "dependencies": {
+    "@shipcut/ui": "workspace:*",
     "next": "16.2.4",
     "nextra": "4.6.1",
     "nextra-theme-docs": "4.6.1",

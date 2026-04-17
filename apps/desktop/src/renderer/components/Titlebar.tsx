@@ -5,6 +5,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
+  ShipCutLogoMark,
   Terminal,
   X,
 } from '@shipcut/ui';
@@ -42,6 +43,7 @@ export function Titlebar({
         >
           {sidebarCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
         </Button>
+        <ShipCutLogoMark className="size-4 shrink-0" />
         {settingsOpen ? (
           <>
             <span className="text-muted">ShipCut</span>

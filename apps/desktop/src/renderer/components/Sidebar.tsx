@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Plus,
   Settings2,
+  ShipCutLogoMark,
   Sparkles,
 } from '@shipcut/ui';
 import type { ReactNode } from 'react';
@@ -16,11 +17,27 @@ import { SourceTypeMark } from './entityIcons';
 export type ShipcutAppView = 'overview' | 'inbox' | 'activity' | 'costs' | 'skills' | 'project';
 
 const NAV_ITEMS: { key: Exclude<ShipcutAppView, 'project'>; label: string; icon: ReactNode }[] = [
-  { key: 'overview', label: 'Overview', icon: <LayoutGrid size={14} className="shrink-0 text-secondary" /> },
+  {
+    key: 'overview',
+    label: 'Overview',
+    icon: <LayoutGrid size={14} className="shrink-0 text-secondary" />,
+  },
   { key: 'inbox', label: 'Inbox', icon: <Inbox size={14} className="shrink-0 text-secondary" /> },
-  { key: 'activity', label: 'Activity', icon: <Activity size={14} className="shrink-0 text-secondary" /> },
-  { key: 'costs', label: 'Costs', icon: <DollarSign size={14} className="shrink-0 text-secondary" /> },
-  { key: 'skills', label: 'Skills', icon: <Sparkles size={14} className="shrink-0 text-secondary" /> },
+  {
+    key: 'activity',
+    label: 'Activity',
+    icon: <Activity size={14} className="shrink-0 text-secondary" />,
+  },
+  {
+    key: 'costs',
+    label: 'Costs',
+    icon: <DollarSign size={14} className="shrink-0 text-secondary" />,
+  },
+  {
+    key: 'skills',
+    label: 'Skills',
+    icon: <Sparkles size={14} className="shrink-0 text-secondary" />,
+  },
 ];
 
 type SidebarProps = {
@@ -55,7 +72,9 @@ export function Sidebar({
     return null;
   }
 
-  const orderedJobs = [...jobs].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+  const orderedJobs = [...jobs].sort((left, right) =>
+    right.updatedAt.localeCompare(left.updatedAt),
+  );
 
   return (
     <aside
@@ -63,6 +82,11 @@ export function Sidebar({
       className="relative flex shrink-0 flex-col border-r border-line bg-primary"
       style={{ width, minWidth: width }}
     >
+      <div className="flex items-center gap-2 px-4 pt-4 pb-3">
+        <ShipCutLogoMark className="size-7 shrink-0" />
+        <span className="text-sm font-semibold tracking-tight text-primary">ShipCut</span>
+      </div>
+
       <div className="px-2 pt-3 space-y-0.5">
         {NAV_ITEMS.map(({ key, label, icon }) => (
           <Button
