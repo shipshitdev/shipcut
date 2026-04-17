@@ -1,7 +1,7 @@
 # Sessions
 
 **Purpose:** Daily session documentation for AI continuity in `shipcut`.
-**Last Updated:** 2026-04-16
+**Last Updated:** 2026-04-17
 
 ---
 
@@ -37,4 +37,5 @@ Capture:
 
 ## Recent Sessions
 
+- [2026-04-17](./2026-04-17.md)
 - [2026-04-16](./2026-04-16.md)
