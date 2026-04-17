@@ -12,6 +12,7 @@
   "scripts": {
     "build": "tsc",
     "clean": "rm -rf dist",
+    "coverage": "vitest run --passWithNoTests --coverage",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },

@@ -1,9 +1,13 @@
 import { defineConfig } from 'vitest/config';
+import { withCoverage } from '../../vitest.coverage';
 
 export default defineConfig({
-  test: {
-    environment: 'node',
-    exclude: ['.next/**', 'out/**'],
-    include: ['**/*.test.ts', '**/*.test.tsx'],
-  },
+  test: withCoverage(
+    {
+      environment: 'node',
+      exclude: ['.next/**', 'out/**'],
+      include: ['**/*.test.ts', '**/*.test.tsx'],
+    },
+    ['**/*.{ts,tsx}'],
+  ),
 });

@@ -6,6 +6,7 @@
     "build": "next build",
     "dev": "sh -c 'next dev -p \"${PORT:-3101}\"'",
     "start": "next start",
+    "coverage": "vitest run --coverage",
     "test": "vitest run"
   },
   "dependencies": {

@@ -7,6 +7,7 @@
     "clean": "rm -rf .next out",
     "dev": "next dev -p 3001",
     "lint": "biome check app/",
+    "coverage": "vitest run --passWithNoTests --coverage",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },

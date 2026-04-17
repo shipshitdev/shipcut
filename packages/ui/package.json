@@ -13,6 +13,7 @@
   "scripts": {
     "clean": "rm -rf dist",
     "lint": "biome check src/",
+    "coverage": "vitest run --passWithNoTests --coverage",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },
