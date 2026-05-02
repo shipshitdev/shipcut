@@ -6,11 +6,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  DollarSign,
-  Film,
-  Sparkles,
   StatCard,
-} from '@shipcut/ui';
+} from '@shipshitdev/ui';
+import { DollarSign, Film, Sparkles } from 'lucide-react';
 
 type CostsViewProps = {
   jobs: ShipcutJob[];

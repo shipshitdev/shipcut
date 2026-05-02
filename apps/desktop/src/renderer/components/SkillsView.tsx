@@ -1,5 +1,6 @@
 import type { ShipcutSkill } from '@shipcut/shared';
-import { Badge, Button, cn, Sparkles, Textarea } from '@shipcut/ui';
+import { Badge, Button, cn, Textarea } from '@shipshitdev/ui';
+import { Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 type SkillsViewProps = {

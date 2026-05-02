@@ -1,14 +1,7 @@
 import type { ShipcutJob } from '@shipcut/shared';
-import {
-  Button,
-  cn,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Settings2,
-  ShipCutLogoMark,
-  Terminal,
-  X,
-} from '@shipcut/ui';
+import { Button, cn } from '@shipshitdev/ui';
+import { PanelLeftClose, PanelLeftOpen, Settings2, Terminal, X } from 'lucide-react';
+import { ShipCutLogoMark } from '@shipcut/ui';
 
 type TitlebarProps = {
   activeJob: ShipcutJob | null;

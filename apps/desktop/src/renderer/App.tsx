@@ -6,7 +6,6 @@ import type {
 } from '@shipcut/shared';
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import {
-  Activity,
   Button,
   CommandDialog,
   CommandEmpty,
@@ -15,15 +14,8 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut,
-  DollarSign,
-  Folder,
-  Inbox,
-  LayoutGrid,
-  Plus,
-  Settings2,
-  Sparkles,
-  Upload,
-} from '@shipcut/ui';
+} from '@shipshitdev/ui';
+import { Activity, DollarSign, Folder, Inbox, LayoutGrid, Plus, Settings2, Sparkles, Upload } from 'lucide-react';
 import { ActivityView } from './components/ActivityView';
 import { CostsView } from './components/CostsView';
 import { InboxView } from './components/InboxView';

@@ -3,8 +3,6 @@ import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from
 import {
   Badge,
   Button,
-  ChevronDown,
-  ChevronUp,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -12,13 +10,12 @@ import {
   CommandItem,
   CommandList,
   CommandShortcut,
-  Search,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-  X,
-} from '@shipcut/ui';
+} from '@shipshitdev/ui';
+import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
 import {
   ALL_SOURCES_VALUE,
   type MonitorTab,

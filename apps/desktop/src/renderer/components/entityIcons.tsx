@@ -3,16 +3,8 @@ import type {
   PublishIntegrationKey,
   SourceType,
 } from '@shipcut/shared';
-import {
-  Activity,
-  AlertCircle,
-  Captions,
-  cn,
-  Film,
-  Folder,
-  Send,
-  Sparkles,
-} from '@shipcut/ui';
+import { cn } from '@shipshitdev/ui';
+import { Activity, AlertCircle, Captions, Film, Folder, Send, Sparkles } from 'lucide-react';
 import { BsTwitterX } from 'react-icons/bs';
 import { FaInstagram, FaTiktok, FaYoutube } from 'react-icons/fa6';
 import type { ReactNode } from 'react';

@@ -12,18 +12,13 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Clock3,
-  ExternalLink,
-  FolderOpen,
-  Play,
-  SlidersHorizontal,
   StatCard,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-  WandSparkles,
-} from '@shipcut/ui';
+} from '@shipshitdev/ui';
+import { Clock3, ExternalLink, FolderOpen, Play, SlidersHorizontal, WandSparkles } from 'lucide-react';
 import { ActivityKindChip } from './entityIcons';
 
 type JobDetailProps = {

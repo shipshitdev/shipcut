@@ -12,9 +12,8 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  Upload,
-  Video,
-} from '@shipcut/ui';
+} from '@shipshitdev/ui';
+import { Upload, Video } from 'lucide-react';
 
 type SourceModalProps = {
   open: boolean;

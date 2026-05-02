@@ -1,16 +1,15 @@
 import type { ShipcutJob } from '@shipcut/shared';
 import {
-  AlertCircle,
   Card,
   CardContent,
-  CheckCircle2,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from '@shipcut/ui';
+} from '@shipshitdev/ui';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { timeAgo } from '../lib/time';
 
 type InboxViewProps = {
