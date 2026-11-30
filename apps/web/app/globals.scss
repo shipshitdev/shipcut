@@ -1,5 +1,6 @@
 @use "tailwindcss";
-@source "../../../packages/ui/src/**/*.{ts,tsx}";
+@source "../../../node_modules/@shipshitdev/ui/**/*.{js,jsx,ts,tsx,mjs}";
+@source "../../../node_modules/@shipshitdev/ui/dist/index.js";
 
 :root {
   --bg-primary: #09090b;

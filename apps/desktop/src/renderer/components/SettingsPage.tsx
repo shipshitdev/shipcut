@@ -16,7 +16,7 @@ import {
   CardTitle,
   Input,
   Switch,
-} from '@shipcut/ui';
+} from '@shipshitdev/ui';
 import { useEffect, useState } from 'react';
 import { SocialPlatformChip, SocialPlatformMark } from './entityIcons';
 import type { ShipcutSettingsSection } from './SettingsSidebar';

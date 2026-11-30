@@ -4,7 +4,8 @@
 @source "../components/**/*.tsx";
 @source "../*.ts";
 @source "../*.tsx";
-@source "../../../../../packages/ui/src/**/*.{ts,tsx}";
+@source "../../../../../node_modules/@shipshitdev/ui/**/*.{js,jsx,ts,tsx,mjs}";
+@source "../../../../../node_modules/@shipshitdev/ui/dist/index.js";
 
 :root {
   --bg-primary: #050607;

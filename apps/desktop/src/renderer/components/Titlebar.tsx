@@ -55,20 +55,18 @@ export function Titlebar({
       </div>
 
       <div className="flex items-center gap-2 app-region-no-drag">
-        {!settingsOpen && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className={cn(
-              'app-region-no-drag hover:bg-elevated',
-              terminalVisible && 'shipcut-titlebar-action-active',
-            )}
-            onClick={onToggleTerminal}
-            title={terminalVisible ? 'Hide terminal' : 'Show terminal'}
-          >
-            <Terminal size={14} className={terminalVisible ? 'text-primary' : 'text-secondary'} />
-          </Button>
-        )}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className={cn(
+            'app-region-no-drag hover:bg-elevated',
+            terminalVisible && 'shipcut-titlebar-action-active',
+          )}
+          onClick={onToggleTerminal}
+          title={terminalVisible ? 'Hide terminal' : 'Show terminal'}
+        >
+          <Terminal size={14} className={terminalVisible ? 'text-primary' : 'text-secondary'} />
+        </Button>
         <Button
           variant="ghost"
           size="icon-sm"
