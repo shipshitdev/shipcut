@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { type ShipcutDiagnosticsSink } from '@shipcut/shared';
+import type { ShipcutDiagnosticsSink } from '@shipcut/shared';
 import { runCommand } from './command';
 
 export type PreparedSource = {

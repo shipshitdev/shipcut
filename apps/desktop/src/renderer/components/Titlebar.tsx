@@ -1,14 +1,7 @@
 import type { ShipcutJob } from '@shipcut/shared';
-import {
-  Button,
-  cn,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Settings2,
-  ShipCutLogoMark,
-  Terminal,
-  X,
-} from '@shipcut/ui';
+import { ShipCutLogoMark } from '@shipcut/ui';
+import { Button, cn } from '@shipshitdev/ui';
+import { PanelLeftClose, PanelLeftOpen, Settings2, Terminal, X } from 'lucide-react';
 
 type TitlebarProps = {
   activeJob: ShipcutJob | null;
@@ -31,6 +24,9 @@ export function Titlebar({
   onToggleSettings,
   onToggleTerminal,
 }: TitlebarProps) {
+  // The dock is hidden while settings are open, so the toggle reflects what is shown.
+  const terminalShown = terminalVisible && !settingsOpen;
+
   return (
     <header className="shipcut-titlebar">
       <div className="flex min-w-0 items-center gap-2 text-xs">
@@ -62,20 +58,19 @@ export function Titlebar({
       </div>
 
       <div className="flex items-center gap-2 app-region-no-drag">
-        {!settingsOpen && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className={cn(
-              'app-region-no-drag hover:bg-elevated',
-              terminalVisible && 'shipcut-titlebar-action-active',
-            )}
-            onClick={onToggleTerminal}
-            title={terminalVisible ? 'Hide terminal' : 'Show terminal'}
-          >
-            <Terminal size={14} className={terminalVisible ? 'text-primary' : 'text-secondary'} />
-          </Button>
-        )}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className={cn(
+            'app-region-no-drag hover:bg-elevated',
+            terminalShown && 'shipcut-titlebar-action-active',
+          )}
+          onClick={onToggleTerminal}
+          disabled={settingsOpen}
+          title={terminalShown ? 'Hide terminal' : 'Show terminal'}
+        >
+          <Terminal size={14} className={terminalShown ? 'text-primary' : 'text-secondary'} />
+        </Button>
         <Button
           variant="ghost"
           size="icon-sm"

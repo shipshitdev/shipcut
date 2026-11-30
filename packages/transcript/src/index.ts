@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { type ShipcutDiagnosticsSink, type SourceInput, type TranscriptArtifact } from '@shipcut/shared';
+import type { ShipcutDiagnosticsSink, SourceInput, TranscriptArtifact } from '@shipcut/shared';
 import { transcribeLocally } from './local-whisper';
-import { fetchYoutubeVtt, prepareSourceMedia, type PreparedSource } from './source';
+import { fetchYoutubeVtt, type PreparedSource, prepareSourceMedia } from './source';
 import { parseVtt } from './vtt';
 
 export type TranscriptResolution = {

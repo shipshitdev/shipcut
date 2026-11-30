@@ -147,14 +147,16 @@ export function formatEntryBody(entry: ShipcutMonitorEntry): string {
 
   const detailParts = [
     typeof payload.stage === 'string' ? `stage: ${payload.stage}` : null,
-    typeof payload.elapsedMs === 'number' ? `elapsed: ${formatDurationMs(payload.elapsedMs)}` : null,
+    typeof payload.elapsedMs === 'number'
+      ? `elapsed: ${formatDurationMs(payload.elapsedMs)}`
+      : null,
     typeof payload.renderCount === 'number' ? `renders: ${payload.renderCount}` : null,
     typeof payload.publishArtifactCount === 'number'
       ? `publish bundles: ${payload.publishArtifactCount}`
       : null,
     typeof payload.sourceType === 'string' ? `source: ${payload.sourceType}` : null,
     typeof payload.command === 'string'
-      ? `command: ${payload.command} ${(Array.isArray(payload.args) ? payload.args.join(' ') : '')}`.trim()
+      ? `command: ${payload.command} ${Array.isArray(payload.args) ? payload.args.join(' ') : ''}`.trim()
       : null,
   ].filter(Boolean);
 
@@ -166,9 +168,7 @@ export function formatEntryBody(entry: ShipcutMonitorEntry): string {
     Object.entries(payload).filter(([key]) => key !== 'jobId'),
   );
 
-  return Object.keys(withoutJobId).length > 0
-    ? JSON.stringify(withoutJobId, null, 2)
-    : '';
+  return Object.keys(withoutJobId).length > 0 ? JSON.stringify(withoutJobId, null, 2) : '';
 }
 
 export function formatTimestamp(ts: string): string {
@@ -209,14 +209,14 @@ export function mergeMonitorEntries(
     merged.set(entry.id, entry);
   }
 
-  return [...merged.values()]
-    .sort((left, right) => left.ts.localeCompare(right.ts))
-    .slice(-limit);
+  return [...merged.values()].sort((left, right) => left.ts.localeCompare(right.ts)).slice(-limit);
 }
 
 export function buildTimeline(job: ShipcutJob): TimelineStep[] {
   const activeIndex =
-    job.stage === 'failed' ? STAGE_ORDER.length - 1 : STAGE_ORDER.indexOf(job.stage as (typeof STAGE_ORDER)[number]);
+    job.stage === 'failed'
+      ? STAGE_ORDER.length - 1
+      : STAGE_ORDER.indexOf(job.stage as (typeof STAGE_ORDER)[number]);
 
   return STAGE_ORDER.map((stage, index) => {
     const state: TimelineState =

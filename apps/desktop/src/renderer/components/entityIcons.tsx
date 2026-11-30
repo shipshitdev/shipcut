@@ -1,21 +1,9 @@
-import type {
-  JobActivityKind,
-  PublishIntegrationKey,
-  SourceType,
-} from '@shipcut/shared';
-import {
-  Activity,
-  AlertCircle,
-  Captions,
-  cn,
-  Film,
-  Folder,
-  Send,
-  Sparkles,
-} from '@shipcut/ui';
+import type { JobActivityKind, PublishIntegrationKey, SourceType } from '@shipcut/shared';
+import { cn } from '@shipshitdev/ui';
+import { Activity, AlertCircle, Captions, Film, Folder, Send, Sparkles } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { BsTwitterX } from 'react-icons/bs';
 import { FaInstagram, FaTiktok, FaYoutube } from 'react-icons/fa6';
-import type { ReactNode } from 'react';
 
 type IconMeta = {
   label: string;

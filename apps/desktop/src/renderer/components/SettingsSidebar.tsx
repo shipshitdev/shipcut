@@ -1,4 +1,5 @@
-import { Button, ChevronLeft, cn, Globe, Settings2, Workflow } from '@shipcut/ui';
+import { Button, cn } from '@shipshitdev/ui';
+import { ChevronLeft, Globe, Settings2, Workflow } from 'lucide-react';
 
 export type ShipcutSettingsSection = 'general' | 'integrations' | 'pipeline';
 
@@ -31,12 +32,7 @@ const SECTIONS: {
   },
 ];
 
-export function SettingsSidebar({
-  section,
-  width,
-  onBack,
-  onSelectSection,
-}: SettingsSidebarProps) {
+export function SettingsSidebar({ section, width, onBack, onSelectSection }: SettingsSidebarProps) {
   return (
     <aside
       className="flex shrink-0 flex-col border-r border-line bg-primary"

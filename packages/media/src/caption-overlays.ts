@@ -29,7 +29,10 @@ export function buildCaptionOverlayCards(
 
       return {
         inputIndex: index + 1,
-        imagePath: path.join(outputDir, `${clipId}-caption-${String(index + 1).padStart(2, '0')}.png`),
+        imagePath: path.join(
+          outputDir,
+          `${clipId}-caption-${String(index + 1).padStart(2, '0')}.png`,
+        ),
         startSec,
         endSec,
         text,

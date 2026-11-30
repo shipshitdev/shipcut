@@ -8,7 +8,10 @@ function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive
 
 function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
   return (
-    <TabsPrimitive.List className={cn('flex shrink-0 border-b border-line', className)} {...props} />
+    <TabsPrimitive.List
+      className={cn('flex shrink-0 border-b border-line', className)}
+      {...props}
+    />
   );
 }
 

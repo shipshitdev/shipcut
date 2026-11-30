@@ -6,11 +6,11 @@ import {
   diagnosticErrorPayload,
   emitDiagnostic,
   formatSeconds,
-  PUBLISH_TARGET_INTEGRATION_KEYS,
-  nowIso,
-  PublishTarget,
   type JobActivityEntry,
   type JobActivityKind,
+  nowIso,
+  PUBLISH_TARGET_INTEGRATION_KEYS,
+  PublishTarget,
   type ShipcutDiagnosticsSink,
   type ShipcutJob,
 } from '@shipcut/shared';
@@ -129,7 +129,12 @@ export async function runShipcutJob(
     });
 
     job = store.upsertJob({
-      ...appendActivity(job, 'transcript', 'Resolving transcript', 'Checking captions, then local ASR'),
+      ...appendActivity(
+        job,
+        'transcript',
+        'Resolving transcript',
+        'Checking captions, then local ASR',
+      ),
       stage: 'transcript',
     });
 
@@ -204,7 +209,13 @@ export async function runShipcutJob(
         stage: 'render_long',
         segments: narrative.longformPlan.segments.length,
       },
-      () => renderLongform(prepared.sourceVideoPath, narrative.longformPlan, job.workspaceDir, diagnostics),
+      () =>
+        renderLongform(
+          prepared.sourceVideoPath,
+          narrative.longformPlan,
+          job.workspaceDir,
+          diagnostics,
+        ),
     );
     job = store.upsertJob({
       ...appendActivity(
@@ -224,11 +235,7 @@ export async function runShipcutJob(
     const configuredShortTargets =
       settings.defaultShortTargets.length > 0
         ? [...new Set(settings.defaultShortTargets)]
-        : [
-            PublishTarget.YouTubeShort,
-            PublishTarget.InstagramReel,
-            PublishTarget.TikTok,
-          ];
+        : [PublishTarget.YouTubeShort, PublishTarget.InstagramReel, PublishTarget.TikTok];
     const enabledShortTargets = configuredShortTargets.filter(
       (target) => settings.publishIntegrations[PUBLISH_TARGET_INTEGRATION_KEYS[target]]?.enabled,
     );
@@ -245,7 +252,13 @@ export async function runShipcutJob(
         for (const plan of narrative.shortsPlans) {
           for (const target of enabledShortTargets) {
             renders.push(
-              await renderShort(prepared.sourceVideoPath, plan, job.workspaceDir, target, diagnostics),
+              await renderShort(
+                prepared.sourceVideoPath,
+                plan,
+                job.workspaceDir,
+                target,
+                diagnostics,
+              ),
             );
           }
         }
@@ -264,7 +277,12 @@ export async function runShipcutJob(
     });
 
     job = store.upsertJob({
-      ...appendActivity(job, 'publish', 'Preparing publish bundles', 'Writing per-platform metadata'),
+      ...appendActivity(
+        job,
+        'publish',
+        'Preparing publish bundles',
+        'Writing per-platform metadata',
+      ),
       stage: 'publish',
     });
 
@@ -276,7 +294,13 @@ export async function runShipcutJob(
         stage: 'publish',
         renderCount: job.renders.length,
       },
-      () => buildPublishArtifacts(job.renders, job.workspaceDir, settings.publishIntegrations, diagnostics),
+      () =>
+        buildPublishArtifacts(
+          job.renders,
+          job.workspaceDir,
+          settings.publishIntegrations,
+          diagnostics,
+        ),
     );
     job = store.upsertJob({
       ...appendActivity(

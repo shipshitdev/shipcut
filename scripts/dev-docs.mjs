@@ -1,7 +1,7 @@
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
 
 const DOCS_DIR = process.cwd();
 const ROOT_DIR = path.resolve(DOCS_DIR, '../..');

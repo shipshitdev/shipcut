@@ -6,11 +6,9 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  DollarSign,
-  Film,
-  Sparkles,
   StatCard,
-} from '@shipcut/ui';
+} from '@shipshitdev/ui';
+import { DollarSign, Film, Sparkles } from 'lucide-react';
 
 type CostsViewProps = {
   jobs: ShipcutJob[];
@@ -29,10 +27,15 @@ function estimateWorkUnits(job: ShipcutJob): number {
 }
 
 export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
-  const orderedJobs = [...jobs].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+  const orderedJobs = [...jobs].sort((left, right) =>
+    right.updatedAt.localeCompare(left.updatedAt),
+  );
   const totalWorkUnits = orderedJobs.reduce((sum, job) => sum + estimateWorkUnits(job), 0);
   const totalRenders = orderedJobs.reduce((sum, job) => sum + job.renders.length, 0);
-  const totalPublishBundles = orderedJobs.reduce((sum, job) => sum + job.publishArtifacts.length, 0);
+  const totalPublishBundles = orderedJobs.reduce(
+    (sum, job) => sum + job.publishArtifacts.length,
+    0,
+  );
   const averageWorkUnits =
     orderedJobs.length > 0 ? Math.round(totalWorkUnits / orderedJobs.length) : 0;
 
@@ -75,7 +78,9 @@ export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
           <Card>
             <CardHeader>
               <CardTitle>By Source</CardTitle>
-              <CardDescription>Sources with the heaviest processing footprint float to the top.</CardDescription>
+              <CardDescription>
+                Sources with the heaviest processing footprint float to the top.
+              </CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
               {orderedJobs.length === 0 ? (
@@ -96,7 +101,9 @@ export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
                         <div className="flex w-full min-w-0 items-start gap-3">
                           <DollarSign size={14} className="mt-0.5 shrink-0 text-secondary" />
                           <div className="min-w-0 flex-1 text-left">
-                            <div className="truncate text-sm font-medium text-primary">{job.title}</div>
+                            <div className="truncate text-sm font-medium text-primary">
+                              {job.title}
+                            </div>
                             <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-secondary">
                               <span className="rounded-md border border-line bg-tertiary px-2 py-1">
                                 {estimateWorkUnits(job)} units
@@ -143,7 +150,9 @@ export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
                           <div className="flex w-full min-w-0 items-start gap-3">
                             <Film size={14} className="mt-0.5 shrink-0 text-secondary" />
                             <div className="min-w-0 flex-1 text-left">
-                              <div className="truncate text-sm font-medium text-primary">{job.title}</div>
+                              <div className="truncate text-sm font-medium text-primary">
+                                {job.title}
+                              </div>
                               <div className="mt-1 text-xs text-secondary">
                                 {job.renders.length} outputs rendered
                               </div>
@@ -159,7 +168,9 @@ export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
             <Card>
               <CardHeader>
                 <CardTitle>Publish Load</CardTitle>
-                <CardDescription>Sources already carrying manual publish handoff work.</CardDescription>
+                <CardDescription>
+                  Sources already carrying manual publish handoff work.
+                </CardDescription>
               </CardHeader>
               <CardContent className="pt-0">
                 {totalPublishBundles === 0 ? (
@@ -181,7 +192,9 @@ export function CostsView({ jobs, onSelectJob }: CostsViewProps) {
                           <div className="flex w-full min-w-0 items-start gap-3">
                             <Sparkles size={14} className="mt-0.5 shrink-0 text-secondary" />
                             <div className="min-w-0 flex-1 text-left">
-                              <div className="truncate text-sm font-medium text-primary">{job.title}</div>
+                              <div className="truncate text-sm font-medium text-primary">
+                                {job.title}
+                              </div>
                               <div className="mt-1 text-xs text-secondary">
                                 {job.publishArtifacts.length} bundles waiting on upload
                               </div>

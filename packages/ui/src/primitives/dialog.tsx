@@ -61,14 +61,21 @@ function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title className={cn('text-base font-semibold text-primary', className)} {...props} />;
+  return (
+    <DialogPrimitive.Title
+      className={cn('text-base font-semibold text-primary', className)}
+      {...props}
+    />
+  );
 }
 
 function DialogDescription({
   className,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={cn('text-sm text-secondary', className)} {...props} />;
+  return (
+    <DialogPrimitive.Description className={cn('text-sm text-secondary', className)} {...props} />
+  );
 }
 
 export {

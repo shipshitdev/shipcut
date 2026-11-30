@@ -1,5 +1,6 @@
 import type { ShipcutSkill } from '@shipcut/shared';
-import { Badge, Button, cn, Sparkles, Textarea } from '@shipcut/ui';
+import { Badge, Button, cn, Textarea } from '@shipshitdev/ui';
+import { Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 type SkillsViewProps = {
@@ -63,8 +64,8 @@ export function SkillsView({ skills, onRefresh }: SkillsViewProps) {
         </div>
         <div className="text-sm font-semibold text-primary">No local skills found</div>
         <div className="max-w-xs text-center text-xs leading-5 text-muted">
-          Add markdown prompts under your project's <code className="font-mono">skills/</code> folder to
-          tune the pipeline.
+          Add markdown prompts under your project's <code className="font-mono">skills/</code>{' '}
+          folder to tune the pipeline.
         </div>
       </div>
     );
@@ -127,7 +128,9 @@ export function SkillsView({ skills, onRefresh }: SkillsViewProps) {
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  {draftDirty ? <span className="text-[11px] text-warning">Unsaved changes</span> : null}
+                  {draftDirty ? (
+                    <span className="text-[11px] text-warning">Unsaved changes</span>
+                  ) : null}
                   <Button
                     variant="secondary"
                     onClick={() => {
@@ -167,7 +170,9 @@ export function SkillsView({ skills, onRefresh }: SkillsViewProps) {
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
                   File Path
                 </div>
-                <div className="mt-2 break-all font-mono text-[12px] text-secondary">{activeSkill.path}</div>
+                <div className="mt-2 break-all font-mono text-[12px] text-secondary">
+                  {activeSkill.path}
+                </div>
               </div>
             </>
           ) : null}

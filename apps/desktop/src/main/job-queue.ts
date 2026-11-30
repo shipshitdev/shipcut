@@ -1,25 +1,25 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { type JobStore } from '@shipcut/db';
+import type { JobStore } from '@shipcut/db';
 import { renderLongform, renderShort } from '@shipcut/media';
 import { buildPublishArtifacts } from '@shipcut/publish';
-import { buildNarrativePlan } from '@shipcut/story';
-import { resolveTranscript } from '@shipcut/transcript';
 import {
   diagnosticErrorPayload,
   emitDiagnostic,
   formatSeconds,
-  nowIso,
-  PUBLISH_TARGET_INTEGRATION_KEYS,
-  PublishTarget,
   type JobActivityEntry,
   type JobActivityKind,
   type JobTaskResource,
+  nowIso,
+  PUBLISH_TARGET_INTEGRATION_KEYS,
+  PublishTarget,
   type ShipcutDiagnosticsSink,
   type ShipcutJob,
   type ShipcutJobTask,
 } from '@shipcut/shared';
+import { buildNarrativePlan } from '@shipcut/story';
+import { resolveTranscript } from '@shipcut/transcript';
 
 const CACHED_SOURCE_EXTENSIONS = new Set([
   '.mp4',
@@ -102,11 +102,7 @@ function buildShortTargetList(job: ShipcutJob, store: JobStore): PublishTarget[]
   const configuredShortTargets =
     settings.defaultShortTargets.length > 0
       ? [...new Set(settings.defaultShortTargets)]
-      : [
-          PublishTarget.YouTubeShort,
-          PublishTarget.InstagramReel,
-          PublishTarget.TikTok,
-        ];
+      : [PublishTarget.YouTubeShort, PublishTarget.InstagramReel, PublishTarget.TikTok];
 
   return configuredShortTargets.filter(
     (target) => settings.publishIntegrations[PUBLISH_TARGET_INTEGRATION_KEYS[target]]?.enabled,
@@ -378,7 +374,9 @@ export class DesktopJobQueue {
 
       if (controller.signal.aborted && job?.queueState === 'canceling') {
         this.store.cancelTask(task.id, 'Canceled by user');
-        if (this.store.listRunningTasks().filter((entry) => entry.jobId === task.jobId).length <= 1) {
+        if (
+          this.store.listRunningTasks().filter((entry) => entry.jobId === task.jobId).length <= 1
+        ) {
           this.store.finalizeCanceledJob(task.jobId, 'Canceled while processing queued tasks.');
         }
         return;
@@ -410,7 +408,12 @@ export class DesktopJobQueue {
     }
 
     const started = this.store.upsertJob({
-      ...appendActivity(job, 'transcript', 'Resolving transcript', 'Checking captions, then local ASR'),
+      ...appendActivity(
+        job,
+        'transcript',
+        'Resolving transcript',
+        'Checking captions, then local ASR',
+      ),
       stage: 'transcript',
       queueState: 'running',
       error: undefined,
@@ -475,11 +478,16 @@ export class DesktopJobQueue {
         transcriptSegments: started.transcript?.segments.length ?? 0,
       },
       () =>
-        buildNarrativePlan(started.title, started.transcript!, this.store.getSettings().longformTargetSec, {
-          repoRoot: this.repoRoot,
-          workspaceDir: started.workspaceDir,
-          diagnostics,
-        }),
+        buildNarrativePlan(
+          started.title,
+          started.transcript!,
+          this.store.getSettings().longformTargetSec,
+          {
+            repoRoot: this.repoRoot,
+            workspaceDir: started.workspaceDir,
+            diagnostics,
+          },
+        ),
     );
 
     const updated = this.store.upsertJob({
@@ -516,9 +524,7 @@ export class DesktopJobQueue {
     ];
 
     this.store.replaceJobTasks(task.jobId, [
-      ...this.store
-        .listJobTasks(task.jobId)
-        .filter((entry) => entry.status !== 'failed'),
+      ...this.store.listJobTasks(task.jobId).filter((entry) => entry.status !== 'failed'),
       ...followupTasks,
     ]);
   }
@@ -547,10 +553,16 @@ export class DesktopJobQueue {
         stage: 'render_long',
       },
       () =>
-        renderLongform(started.workspaceDir ? this.resolveSourcePath(started) : '', started.longformPlan!, started.workspaceDir, diagnostics, {
-          signal: controller.signal,
-          onSpawn: (pid) => this.store.updateTaskProcess(task.id, pid),
-        }),
+        renderLongform(
+          started.workspaceDir ? this.resolveSourcePath(started) : '',
+          started.longformPlan!,
+          started.workspaceDir,
+          diagnostics,
+          {
+            signal: controller.signal,
+            onSpawn: (pid) => this.store.updateTaskProcess(task.id, pid),
+          },
+        ),
     );
 
     this.store.upsertJob({
@@ -572,7 +584,9 @@ export class DesktopJobQueue {
           !['completed', 'canceled'].includes(entry.status),
       );
 
-    const hasPublishTask = this.store.listJobTasks(task.jobId).some((entry) => entry.kind === 'publish');
+    const hasPublishTask = this.store
+      .listJobTasks(task.jobId)
+      .some((entry) => entry.kind === 'publish');
     if (remainingRenderTasks.length === 0 && !hasPublishTask) {
       this.store.replaceJobTasks(task.jobId, [
         ...this.store.listJobTasks(task.jobId),
@@ -658,7 +672,9 @@ export class DesktopJobQueue {
           !['completed', 'canceled'].includes(entry.status),
       );
 
-    const hasPublishTask = this.store.listJobTasks(task.jobId).some((entry) => entry.kind === 'publish');
+    const hasPublishTask = this.store
+      .listJobTasks(task.jobId)
+      .some((entry) => entry.kind === 'publish');
     if (incompleteRenderTasks.length === 0 && !hasPublishTask) {
       this.store.replaceJobTasks(task.jobId, [
         ...this.store.listJobTasks(task.jobId),
@@ -677,7 +693,12 @@ export class DesktopJobQueue {
     }
 
     const started = this.store.upsertJob({
-      ...appendActivity(job, 'publish', 'Preparing publish bundles', 'Writing per-platform metadata'),
+      ...appendActivity(
+        job,
+        'publish',
+        'Preparing publish bundles',
+        'Writing per-platform metadata',
+      ),
       stage: 'publish',
       queueState: 'running',
     });
@@ -713,14 +734,17 @@ export class DesktopJobQueue {
   }
 
   private resolveSourcePath(job: ShipcutJob): string {
-    const fromJob = job.source.type === 'file' ? job.source.filePath : path.join(job.workspaceDir, 'source.mp4');
+    const fromJob =
+      job.source.type === 'file' ? job.source.filePath : path.join(job.workspaceDir, 'source.mp4');
     if (fs.existsSync(fromJob)) return fromJob;
 
     const cachedSource = fs
       .readdirSync(job.workspaceDir, { withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => entry.name)
-      .filter((entry) => entry.startsWith('source.') && CACHED_SOURCE_EXTENSIONS.has(path.extname(entry)))
+      .filter(
+        (entry) => entry.startsWith('source.') && CACHED_SOURCE_EXTENSIONS.has(path.extname(entry)),
+      )
       .sort()
       .at(0);
     if (cachedSource) {

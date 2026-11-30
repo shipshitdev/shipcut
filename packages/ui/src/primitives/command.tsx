@@ -6,7 +6,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from './dialog'
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
-      className={cn('flex h-full w-full flex-col overflow-hidden rounded-2xl bg-elevated text-primary', className)}
+      className={cn(
+        'flex h-full w-full flex-col overflow-hidden rounded-2xl bg-elevated text-primary',
+        className,
+      )}
       {...props}
     />
   );
@@ -46,7 +49,12 @@ function CommandInput({
 }
 
 function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
-  return <CommandPrimitive.List className={cn('max-h-[380px] overflow-y-auto overflow-x-hidden', className)} {...props} />;
+  return (
+    <CommandPrimitive.List
+      className={cn('max-h-[380px] overflow-y-auto overflow-x-hidden', className)}
+      {...props}
+    />
+  );
 }
 
 function CommandEmpty(props: React.ComponentProps<typeof CommandPrimitive.Empty>) {
@@ -84,11 +92,15 @@ function CommandSeparator({
   className,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Separator>) {
-  return <CommandPrimitive.Separator className={cn('-mx-1 h-px bg-border', className)} {...props} />;
+  return (
+    <CommandPrimitive.Separator className={cn('-mx-1 h-px bg-border', className)} {...props} />
+  );
 }
 
 function CommandShortcut({ className, ...props }: React.ComponentProps<'span'>) {
-  return <span className={cn('ml-auto text-xs tracking-widest text-muted', className)} {...props} />;
+  return (
+    <span className={cn('ml-auto text-xs tracking-widest text-muted', className)} {...props} />
+  );
 }
 
 export {

@@ -125,7 +125,9 @@ export function ProductMockup() {
                 >
                   <div
                     className="h-12 w-8 shrink-0 rounded-md"
-                    style={{ background: `linear-gradient(160deg, ${short.tone}, rgba(255,255,255,0.04))` }}
+                    style={{
+                      background: `linear-gradient(160deg, ${short.tone}, rgba(255,255,255,0.04))`,
+                    }}
                   />
                   <div className="flex-1">
                     <div className="text-[13px] text-white">{short.title}</div>

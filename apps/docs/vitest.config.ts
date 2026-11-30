@@ -5,7 +5,7 @@ export default defineConfig({
   test: withCoverage(
     {
       environment: 'node',
-      exclude: ['.next/**', 'out/**'],
+      exclude: ['.next/**', 'out/**', '**/node_modules/**'],
       include: ['**/*.test.ts', '**/*.test.tsx'],
     },
     ['**/*.{ts,tsx}'],

@@ -2,15 +2,7 @@ import type { HTMLAttributes } from 'react';
 import { cn } from '../lib/utils';
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn(
-        'rounded-xl border border-line bg-secondary',
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <div className={cn('rounded-xl border border-line bg-secondary', className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
@@ -18,7 +10,12 @@ export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('text-[14px] font-semibold tracking-tight text-primary', className)} {...props} />;
+  return (
+    <h3
+      className={cn('text-[14px] font-semibold tracking-tight text-primary', className)}
+      {...props}
+    />
+  );
 }
 
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {

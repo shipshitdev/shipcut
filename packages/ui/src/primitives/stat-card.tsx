@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Card, CardContent } from './card';
 import { cn } from '../lib/utils';
+import { Card, CardContent } from './card';
 
 export type StatCardTone = 'default' | 'agent' | 'success' | 'warn' | 'danger';
 
@@ -39,7 +39,9 @@ export function StatCard({
         <div className="mt-1 text-[11px] font-medium tracking-[0.18em] text-muted uppercase">
           {label}
         </div>
-        {subtitle ? <div className="mt-2 text-[11px] leading-5 text-secondary">{subtitle}</div> : null}
+        {subtitle ? (
+          <div className="mt-2 text-[11px] leading-5 text-secondary">{subtitle}</div>
+        ) : null}
       </CardContent>
     </Card>
   );

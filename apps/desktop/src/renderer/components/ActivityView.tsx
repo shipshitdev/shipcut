@@ -1,6 +1,5 @@
 import type { JobActivityEntry, ShipcutJob } from '@shipcut/shared';
 import {
-  Activity,
   Button,
   Card,
   CardContent,
@@ -10,7 +9,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@shipcut/ui';
+} from '@shipshitdev/ui';
+import { Activity } from 'lucide-react';
 import { timeAgo } from '../lib/time';
 import { ActivityKindMark } from './entityIcons';
 

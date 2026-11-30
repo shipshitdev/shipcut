@@ -1,7 +1,7 @@
 import {
   formatSeconds,
-  PUBLISH_TARGET_LABELS,
   type JobStage,
+  PUBLISH_TARGET_LABELS,
   type ShipcutJob,
 } from '@shipcut/shared';
 import {
@@ -12,18 +12,20 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  Clock3,
-  ExternalLink,
-  FolderOpen,
-  Play,
-  SlidersHorizontal,
   StatCard,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
+} from '@shipshitdev/ui';
+import {
+  Clock3,
+  ExternalLink,
+  FolderOpen,
+  Play,
+  SlidersHorizontal,
   WandSparkles,
-} from '@shipcut/ui';
+} from 'lucide-react';
 import { ActivityKindChip } from './entityIcons';
 
 type JobDetailProps = {
@@ -204,9 +206,7 @@ export function JobDetail({
         <Card className="w-full max-w-2xl">
           <CardHeader>
             <Badge>Workspace</Badge>
-            <CardTitle className="mt-2 text-[18px]">
-              No source selected.
-            </CardTitle>
+            <CardTitle className="mt-2 text-[18px]">No source selected.</CardTitle>
             <CardDescription className="max-w-xl">
               Add a YouTube URL or local file to start the pipeline. ShipCut will resolve
               transcript, build cuts, render outputs, and package the publish handoff from one
@@ -218,7 +218,8 @@ export function JobDetail({
               Reuse captions when they exist. Fall back to local Whisper when they do not.
             </div>
             <div className="rounded-lg border border-line bg-tertiary px-4 py-3 text-[13px] leading-6 text-secondary">
-              Auto-build one 5-minute long cut plus five captioned 30s to 60s clips from the same transcript.
+              Auto-build one 5-minute long cut plus five captioned 30s to 60s clips from the same
+              transcript.
             </div>
             <div className="flex gap-2">
               <Button className="justify-center" onClick={onCreateSource}>
@@ -243,7 +244,9 @@ export function JobDetail({
           <div className="space-y-3">
             <Badge>{job.source.type === 'youtube' ? 'YouTube source' : 'Local file source'}</Badge>
             <div>
-              <h2 className="text-3xl font-semibold tracking-[-0.05em] text-primary">{job.title}</h2>
+              <h2 className="text-3xl font-semibold tracking-[-0.05em] text-primary">
+                {job.title}
+              </h2>
               {job.sourceDescription ? (
                 <p className="mt-2 max-w-3xl text-sm leading-7 text-secondary line-clamp-4">
                   {job.sourceDescription}
@@ -265,18 +268,28 @@ export function JobDetail({
               Reveal
             </Button>
             {job.queueState === 'running' && onPauseJob ? (
-              <Button variant="secondary" onClick={() => void onPauseJob(job.id)} disabled={pausing}>
+              <Button
+                variant="secondary"
+                onClick={() => void onPauseJob(job.id)}
+                disabled={pausing}
+              >
                 <Clock3 size={14} />
                 {pausing ? 'Pausing…' : 'Pause'}
               </Button>
             ) : null}
             {job.queueState === 'paused' && onResumeJob ? (
-              <Button variant="secondary" onClick={() => void onResumeJob(job.id)} disabled={resuming}>
+              <Button
+                variant="secondary"
+                onClick={() => void onResumeJob(job.id)}
+                disabled={resuming}
+              >
                 <Play size={14} />
                 {resuming ? 'Resuming…' : 'Resume'}
               </Button>
             ) : null}
-            {(job.queueState === 'running' || job.queueState === 'paused' || job.queueState === 'canceling') &&
+            {(job.queueState === 'running' ||
+              job.queueState === 'paused' ||
+              job.queueState === 'canceling') &&
             onCancelJob ? (
               <Button variant="ghost" onClick={() => void onCancelJob(job.id)} disabled={canceling}>
                 <ExternalLink size={14} />
@@ -284,7 +297,11 @@ export function JobDetail({
               </Button>
             ) : null}
             {job.stage === 'failed' || job.stage === 'canceled' ? (
-              <Button variant="secondary" onClick={() => void onRetryJob(job.id)} disabled={retrying}>
+              <Button
+                variant="secondary"
+                onClick={() => void onRetryJob(job.id)}
+                disabled={retrying}
+              >
                 <Play size={14} />
                 {retrying ? 'Retrying…' : 'Retry'}
               </Button>
@@ -351,7 +368,9 @@ export function JobDetail({
               <div className="grid gap-3 md:grid-cols-2">
                 <Card>
                   <CardContent className="px-4 py-3">
-                    <div className="text-[11px] tracking-[0.18em] text-muted uppercase">Created</div>
+                    <div className="text-[11px] tracking-[0.18em] text-muted uppercase">
+                      Created
+                    </div>
                     <div className="mt-2 text-sm text-primary">
                       {new Date(job.createdAt).toLocaleString()}
                     </div>
@@ -359,7 +378,9 @@ export function JobDetail({
                 </Card>
                 <Card>
                   <CardContent className="px-4 py-3">
-                    <div className="text-[11px] tracking-[0.18em] text-muted uppercase">Transcript</div>
+                    <div className="text-[11px] tracking-[0.18em] text-muted uppercase">
+                      Transcript
+                    </div>
                     <div className="mt-2 text-sm text-primary">
                       {job.transcript
                         ? `${job.transcript.source} · ${job.transcript.segments.length} segments`
@@ -408,9 +429,7 @@ export function JobDetail({
               ) : (
                 <div className="rounded-2xl border border-agent/30 bg-agent/10 px-4 py-3">
                   <div className="text-sm font-semibold text-primary">Current stage</div>
-                  <div className="mt-1 text-sm leading-6 text-secondary">
-                    {stageSummary(job)}
-                  </div>
+                  <div className="mt-1 text-sm leading-6 text-secondary">{stageSummary(job)}</div>
                 </div>
               )}
             </CardContent>
@@ -508,9 +527,7 @@ export function JobDetail({
           <Card>
             <CardHeader>
               <CardTitle>Long-form Cut</CardTitle>
-              <CardDescription>
-                Targeting a tighter story from the original source.
-              </CardDescription>
+              <CardDescription>Targeting a tighter story from the original source.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {job.longformPlan ? (
@@ -531,7 +548,9 @@ export function JobDetail({
                   ))}
                 </>
               ) : (
-                <div className="text-sm text-secondary">Long-form plan has not been generated yet.</div>
+                <div className="text-sm text-secondary">
+                  Long-form plan has not been generated yet.
+                </div>
               )}
             </CardContent>
           </Card>
@@ -574,10 +593,7 @@ export function JobDetail({
           <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {job.shortsPlans.length > 0 ? (
               job.shortsPlans.map((plan) => (
-                <div
-                  key={plan.id}
-                  className="rounded-2xl border border-line bg-tertiary px-4 py-3"
-                >
+                <div key={plan.id} className="rounded-2xl border border-line bg-tertiary px-4 py-3">
                   <div className="text-sm font-semibold text-primary">{plan.title}</div>
                   <div className="mt-1 text-sm leading-6 text-secondary">{plan.summary}</div>
                   <div className="mt-3 text-[11px] tracking-[0.18em] text-muted uppercase">
@@ -611,7 +627,9 @@ export function JobDetail({
                   <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                     <div>
                       <div className="text-sm font-semibold text-primary">{render.title}</div>
-                      <div className="mt-1 text-sm leading-6 text-secondary">{render.outputPath}</div>
+                      <div className="mt-1 text-sm leading-6 text-secondary">
+                        {render.outputPath}
+                      </div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <Badge>{PUBLISH_TARGET_LABELS[render.target]}</Badge>
                         <Badge>{render.kind}</Badge>

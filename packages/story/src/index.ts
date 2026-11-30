@@ -1,16 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  DEFAULT_LONGFORM_TARGET_SEC,
   clamp,
+  DEFAULT_LONGFORM_TARGET_SEC,
   diagnosticErrorPayload,
   emitDiagnostic,
-  slugify,
   type HighlightCandidate,
   type LongformEditPlan,
   type NarrativeSection,
   type ShipcutDiagnosticsSink,
   type ShortEditPlan,
+  slugify,
   type TranscriptArtifact,
   type TranscriptSegment,
 } from '@shipcut/shared';
@@ -115,7 +115,10 @@ function extractKeywords(text: string): string[] {
 
 function scoreText(text: string, durationSec: number): number {
   const lower = text.toLowerCase();
-  const keywordScore = MOMENTUM_WORDS.reduce((acc, word) => acc + (lower.includes(word) ? 1 : 0), 0);
+  const keywordScore = MOMENTUM_WORDS.reduce(
+    (acc, word) => acc + (lower.includes(word) ? 1 : 0),
+    0,
+  );
   const density = text.split(/\s+/).length / Math.max(durationSec, 1);
   return keywordScore * 6 + clamp(density * 8, 0, 16) + clamp(durationSec / 30, 0, 10);
 }
@@ -180,7 +183,9 @@ function transcriptSlice(
   startSec: number,
   endSec: number,
 ): TranscriptSegment[] {
-  return transcript.segments.filter((segment) => segment.endSec > startSec && segment.startSec < endSec);
+  return transcript.segments.filter(
+    (segment) => segment.endSec > startSec && segment.startSec < endSec,
+  );
 }
 
 export function buildHighlightCandidates(
@@ -396,7 +401,7 @@ async function runCodexNarrativeAnalysis(input: {
     const shortsSkill = loadSkillContract(input.repoRoot, 'shorts-selection');
 
     const prompt = [
-      'You are ShipCut\'s transcript analysis engine.',
+      "You are ShipCut's transcript analysis engine.",
       'Do not run shell commands. Do not edit files. Return only JSON matching the schema.',
       '',
       'Contracts:',

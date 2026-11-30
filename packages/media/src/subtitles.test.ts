@@ -37,7 +37,9 @@ describe('writeSrt', () => {
     const filter = buildSubtitleFilter('/repo/tmp/example captions.srt', 120);
 
     expect(filter).toContain("subtitles=filename='/repo/tmp/example captions.srt'");
-    expect(filter).toContain("force_style='Fontsize=18\\,PrimaryColour=&Hffffff\\,BackColour=&H66000000\\,BorderStyle=4\\,MarginV=120\\,Alignment=2'");
+    expect(filter).toContain(
+      "force_style='Fontsize=18\\,PrimaryColour=&Hffffff\\,BackColour=&H66000000\\,BorderStyle=4\\,MarginV=120\\,Alignment=2'",
+    );
   });
 
   it('builds overlay caption cards with clip-relative timing', () => {
@@ -96,9 +98,15 @@ describe('writeSrt', () => {
       'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920',
     );
 
-    expect(filterComplex).toContain('[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[base0]');
-    expect(filterComplex).toContain("[base0][card1]overlay=x=(W-w)/2:y=H-h-120:enable='between(t\\,0\\,2.4)'[base1]");
-    expect(filterComplex).toContain("[base1][card2]overlay=x=(W-w)/2:y=H-h-120:enable='between(t\\,2.4\\,4.9)'[base2]");
+    expect(filterComplex).toContain(
+      '[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[base0]',
+    );
+    expect(filterComplex).toContain(
+      "[base0][card1]overlay=x=(W-w)/2:y=H-h-120:enable='between(t\\,0\\,2.4)'[base1]",
+    );
+    expect(filterComplex).toContain(
+      "[base1][card2]overlay=x=(W-w)/2:y=H-h-120:enable='between(t\\,2.4\\,4.9)'[base2]",
+    );
     expect(outputLabel).toBe('[base2]');
   });
 

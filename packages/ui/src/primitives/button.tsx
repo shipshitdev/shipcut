@@ -16,8 +16,7 @@ const buttonVariants = cva(
           'justify-center rounded-md bg-transparent border border-line text-primary hover:bg-hover',
         ghost:
           'justify-start rounded-md bg-transparent text-secondary hover:bg-hover hover:text-primary',
-        pill:
-          'justify-center rounded-md bg-transparent text-secondary border border-line hover:border-line-strong hover:text-primary',
+        pill: 'justify-center rounded-md bg-transparent text-secondary border border-line hover:border-line-strong hover:text-primary',
         destructive:
           'justify-center rounded-md border border-danger/30 bg-danger/15 text-danger hover:bg-danger/25',
         link: 'justify-center text-primary underline-offset-4 hover:underline',

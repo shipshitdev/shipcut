@@ -1,16 +1,15 @@
 import type { ShipcutJob } from '@shipcut/shared';
 import {
-  AlertCircle,
   Card,
   CardContent,
-  CheckCircle2,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from '@shipcut/ui';
+} from '@shipshitdev/ui';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { timeAgo } from '../lib/time';
 
 type InboxViewProps = {
@@ -63,7 +62,9 @@ export function InboxView({ jobs, onSelectJob }: InboxViewProps) {
       <div className="flex items-center justify-between border-b border-line px-6 py-4">
         <div>
           <h1 className="text-base font-semibold text-primary">Inbox</h1>
-          <p className="text-xs text-muted">Failures and manual attention items that still need a decision.</p>
+          <p className="text-xs text-muted">
+            Failures and manual attention items that still need a decision.
+          </p>
         </div>
       </div>
 
@@ -91,25 +92,27 @@ export function InboxView({ jobs, onSelectJob }: InboxViewProps) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                  {rows.map((row) => (
-                    <TableRow
-                      key={`${row.jobId}:${row.createdAt}:${row.title}`}
-                      className="cursor-pointer hover:bg-hover"
-                      onClick={() => onSelectJob(row.jobId)}
-                    >
-                      <TableCell className="w-px whitespace-nowrap pr-2 align-top pt-2.5">
-                        <AlertCircle size={14} className="mt-0.5 shrink-0 text-danger" />
-                      </TableCell>
-                      <TableCell className="max-w-0 w-full">
-                        <div className="truncate text-[12px] font-medium text-primary">{row.title}</div>
-                        <div className="truncate text-[11px] text-secondary">{row.jobTitle}</div>
-                        <div className="truncate text-[11px] text-muted">{row.detail}</div>
-                      </TableCell>
-                      <TableCell className="w-px whitespace-nowrap text-right text-[10px] text-muted align-top pt-2.5">
-                        {timeAgo(row.createdAt)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                    {rows.map((row) => (
+                      <TableRow
+                        key={`${row.jobId}:${row.createdAt}:${row.title}`}
+                        className="cursor-pointer hover:bg-hover"
+                        onClick={() => onSelectJob(row.jobId)}
+                      >
+                        <TableCell className="w-px whitespace-nowrap pr-2 align-top pt-2.5">
+                          <AlertCircle size={14} className="mt-0.5 shrink-0 text-danger" />
+                        </TableCell>
+                        <TableCell className="max-w-0 w-full">
+                          <div className="truncate text-[12px] font-medium text-primary">
+                            {row.title}
+                          </div>
+                          <div className="truncate text-[11px] text-secondary">{row.jobTitle}</div>
+                          <div className="truncate text-[11px] text-muted">{row.detail}</div>
+                        </TableCell>
+                        <TableCell className="w-px whitespace-nowrap text-right text-[10px] text-muted align-top pt-2.5">
+                          {timeAgo(row.createdAt)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
                   </TableBody>
                 </Table>
               )}

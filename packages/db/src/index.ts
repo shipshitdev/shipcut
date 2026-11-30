@@ -2,30 +2,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import {
-  DEFAULT_SETTINGS,
-  DEFAULT_PUBLISH_UPLOAD_URLS,
   createDefaultPublishIntegrations,
-  nowIso,
-  sanitizePersistedMonitorPayload,
-  shipcutJobSchema,
-  shipcutSettingsSchema,
+  DEFAULT_PUBLISH_UPLOAD_URLS,
+  DEFAULT_SETTINGS,
   type HighlightCandidate,
+  type JobActivityEntry,
   type JobQueueState,
   type JobTaskKind,
   type JobTaskResource,
   type JobTaskStatus,
-  type JobActivityEntry,
   type LongformEditPlan,
   type NarrativeSection,
+  nowIso,
   type PublishArtifact,
   type RenderArtifact,
-  type ShipcutJobTask,
   type ShipcutJob,
+  type ShipcutJobTask,
+  type ShipcutMonitorEntry,
   type ShipcutPublishIntegrations,
   type ShipcutSettings,
   type ShortEditPlan,
-  type ShipcutMonitorEntry,
   type SourceInput,
+  sanitizePersistedMonitorPayload,
+  shipcutJobSchema,
+  shipcutSettingsSchema,
   type TranscriptArtifact,
   type TranscriptSegment,
 } from '@shipcut/shared';
@@ -592,7 +592,12 @@ function writePublishArtifacts(db: DatabaseSync, job: ShipcutJob): void {
   }
 }
 
-function upsertSource(db: DatabaseSync, sourceId: string, source: SourceInput, createdAt: string): void {
+function upsertSource(
+  db: DatabaseSync,
+  sourceId: string,
+  source: SourceInput,
+  createdAt: string,
+): void {
   db.prepare(
     `INSERT INTO sources (id, type, youtube_url, file_path, created_at)
      VALUES (?, ?, ?, ?, ?)
@@ -681,7 +686,9 @@ function readTranscript(db: DatabaseSync, jobId: string): TranscriptArtifact | u
 
   const row = asRow<TranscriptRow>(transcriptRow);
   const segments = asRows<TranscriptSegmentRow>(
-    db.prepare('SELECT * FROM transcript_segments WHERE job_id = ? ORDER BY position ASC').all(jobId),
+    db
+      .prepare('SELECT * FROM transcript_segments WHERE job_id = ? ORDER BY position ASC')
+      .all(jobId),
   ).map<TranscriptSegment>((segment) => ({
     id: segment.segment_id,
     startSec: segment.start_sec,
@@ -700,7 +707,9 @@ function readTranscript(db: DatabaseSync, jobId: string): TranscriptArtifact | u
 
 function readSections(db: DatabaseSync, jobId: string): NarrativeSection[] {
   return asRows<NarrativeSectionRow>(
-    db.prepare('SELECT * FROM narrative_sections WHERE job_id = ? ORDER BY position ASC').all(jobId),
+    db
+      .prepare('SELECT * FROM narrative_sections WHERE job_id = ? ORDER BY position ASC')
+      .all(jobId),
   ).map((row) => ({
     id: row.section_id,
     startSec: row.start_sec,
@@ -837,7 +846,9 @@ function readMonitorEntries(db: DatabaseSync, limit: number): ShipcutMonitorEntr
 
 function readJobTasks(db: DatabaseSync, jobId: string): ShipcutJobTask[] {
   return asRows<JobTaskRow>(
-    db.prepare('SELECT * FROM job_tasks WHERE job_id = ? ORDER BY position ASC, created_at ASC').all(jobId),
+    db
+      .prepare('SELECT * FROM job_tasks WHERE job_id = ? ORDER BY position ASC, created_at ASC')
+      .all(jobId),
   ).map((row) => ({
     id: row.id,
     jobId: row.job_id,
@@ -898,9 +909,7 @@ export class JobStore {
     const rows = asRows<{ id: string }>(
       this.db.prepare('SELECT id FROM jobs ORDER BY created_at DESC').all(),
     );
-    return rows
-      .map((row) => this.getJob(row.id))
-      .filter((job): job is ShipcutJob => job !== null);
+    return rows.map((row) => this.getJob(row.id)).filter((job): job is ShipcutJob => job !== null);
   }
 
   getJob(jobId: string): ShipcutJob | null {
@@ -1008,7 +1017,10 @@ export class JobStore {
 
   getSettings(): ShipcutSettings {
     return normalizeSettings(
-      safeJsonParse<Partial<ShipcutSettings>>(readSetting(this.db, 'app-settings'), DEFAULT_SETTINGS),
+      safeJsonParse<Partial<ShipcutSettings>>(
+        readSetting(this.db, 'app-settings'),
+        DEFAULT_SETTINGS,
+      ),
     );
   }
 
@@ -1150,7 +1162,9 @@ export class JobStore {
 
   listRunningTasks(): ShipcutJobTask[] {
     return asRows<JobTaskRow>(
-      this.db.prepare(`SELECT * FROM job_tasks WHERE status = 'running' ORDER BY updated_at ASC`).all(),
+      this.db
+        .prepare(`SELECT * FROM job_tasks WHERE status = 'running' ORDER BY updated_at ASC`)
+        .all(),
     ).map((row) => ({
       id: row.id,
       jobId: row.job_id,
