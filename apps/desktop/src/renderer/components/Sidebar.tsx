@@ -1,7 +1,7 @@
 import type { ShipcutJob } from '@shipcut/shared';
+import { ShipCutLogoMark } from '@shipcut/ui';
 import { Button, cn } from '@shipshitdev/ui';
 import { Activity, DollarSign, Inbox, LayoutGrid, Plus, Settings2, Sparkles } from 'lucide-react';
-import { ShipCutLogoMark } from '@shipcut/ui';
 import type { ReactNode } from 'react';
 import { SourceTypeMark } from './entityIcons';
 

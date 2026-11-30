@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import type { TranscriptArtifact } from '@shipcut/shared';
+import { describe, expect, it } from 'vitest';
 import { buildNarrativePlan } from './index';
 
 const transcript: TranscriptArtifact = {

@@ -20,10 +20,7 @@ export function truncateDiagnosticText(value: string, maxLength = 4000): string 
   return `${value.slice(0, maxLength)}… [truncated ${value.length - maxLength} chars]`;
 }
 
-export function shouldPersistMonitorHistory(
-  type: string,
-  level: ShipcutDiagnosticsLevel,
-): boolean {
+export function shouldPersistMonitorHistory(type: string, level: ShipcutDiagnosticsLevel): boolean {
   if (type === 'command.output') return false;
   if (type.startsWith('ipc.')) return false;
   if (level === 'debug') return false;
@@ -55,11 +52,7 @@ function sanitizePersistedMonitorValue(
     return truncateDiagnosticText(value, options.maxStringLength);
   }
 
-  if (
-    value == null ||
-    typeof value === 'number' ||
-    typeof value === 'boolean'
-  ) {
+  if (value == null || typeof value === 'number' || typeof value === 'boolean') {
     return value;
   }
 
@@ -68,9 +61,9 @@ function sanitizePersistedMonitorValue(
   }
 
   if (Array.isArray(value)) {
-    const visible = value.slice(0, options.maxArrayItems).map((item) =>
-      sanitizePersistedMonitorValue(item, depth + 1, options),
-    );
+    const visible = value
+      .slice(0, options.maxArrayItems)
+      .map((item) => sanitizePersistedMonitorValue(item, depth + 1, options));
     if (value.length > options.maxArrayItems) {
       visible.push(`[truncated ${value.length - options.maxArrayItems} items]`);
     }

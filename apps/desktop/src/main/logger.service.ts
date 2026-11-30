@@ -10,13 +10,13 @@ import {
   unlinkSync,
 } from 'node:fs';
 import path from 'node:path';
-import log from 'electron-log/main';
 import type {
   ShipcutDiagnosticsEvent,
   ShipcutDiagnosticsLevel,
   ShipcutDiagnosticsSink,
   ShipcutMonitorEntry,
 } from '@shipcut/shared';
+import log from 'electron-log/main';
 
 const LOGS_DIR = path.join(process.env.HOME ?? process.cwd(), '.shipcut', 'logs');
 const EVENTS_LOG_PATH = path.join(LOGS_DIR, 'events.log');

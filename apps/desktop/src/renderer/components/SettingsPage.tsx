@@ -1,9 +1,9 @@
 import {
   PUBLISH_INTEGRATIONS,
   PUBLISH_TARGET_LABELS,
-  SHORT_PUBLISH_TARGETS,
   type PublishIntegrationKey,
-  PublishTarget,
+  type PublishTarget,
+  SHORT_PUBLISH_TARGETS,
   type ShipcutCliStatus,
   type ShipcutSettings,
 } from '@shipcut/shared';
@@ -42,7 +42,6 @@ const SECTION_META: Record<ShipcutSettingsSection, { title: string; description:
     description: 'Clip defaults, long-form target length, and publish behavior.',
   },
 };
-
 
 export function SettingsPage({ section, settings, saving, onSave }: SettingsPageProps) {
   const [draft, setDraft] = useState<ShipcutSettings | null>(settings);

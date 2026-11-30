@@ -2,8 +2,8 @@ import { spawn } from 'node:child_process';
 import {
   diagnosticErrorPayload,
   emitDiagnostic,
-  truncateDiagnosticText,
   type ShipcutDiagnosticsSink,
+  truncateDiagnosticText,
 } from '@shipcut/shared';
 
 export type RunCommandOptions = {
@@ -103,9 +103,7 @@ export function runCommand(
       }
 
       const error = new Error(
-        [`${command} ${args.join(' ')}`, stderr.trim(), stdout.trim()]
-          .filter(Boolean)
-          .join('\n'),
+        [`${command} ${args.join(' ')}`, stderr.trim(), stdout.trim()].filter(Boolean).join('\n'),
       );
 
       emitDiagnostic(diagnostics, {

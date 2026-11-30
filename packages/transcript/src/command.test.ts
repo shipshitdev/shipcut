@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import type { ShipcutDiagnosticsEvent } from '@shipcut/shared';
+import { describe, expect, it } from 'vitest';
 import { runCommand } from './command';
 
 describe('runCommand', () => {

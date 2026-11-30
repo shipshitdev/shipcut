@@ -6,7 +6,6 @@ export function Hero() {
   return (
     <section className="px-6 pt-[16vh] pb-24 text-center md:pt-[18vh]">
       <div className="mx-auto max-w-4xl">
-
         {/* Headline + CTAs */}
         <div className="animate-fade-in-up">
           <h1 className="mx-auto mt-4 text-5xl font-semibold tracking-[-0.05em] text-primary md:text-6xl lg:text-7xl">

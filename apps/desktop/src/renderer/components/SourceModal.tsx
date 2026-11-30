@@ -1,5 +1,4 @@
 import type { SourceInput } from '@shipcut/shared';
-import { useEffect, useRef, useState, type DragEvent as ReactDragEvent } from 'react';
 import {
   Badge,
   Button,
@@ -14,6 +13,7 @@ import {
   TabsTrigger,
 } from '@shipshitdev/ui';
 import { Upload, Video } from 'lucide-react';
+import { type DragEvent as ReactDragEvent, useEffect, useRef, useState } from 'react';
 
 type SourceModalProps = {
   open: boolean;

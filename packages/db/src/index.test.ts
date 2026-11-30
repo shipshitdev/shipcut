@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
 import { PublishTarget, type ShipcutJob } from '@shipcut/shared';
+import { afterEach, describe, expect, it } from 'vitest';
 import { closeDatabase, JobStore } from './index';
 import { createTempStore } from './test-helpers';
 

@@ -5,10 +5,10 @@ import { getDatabase, type JobStore } from '@shipcut/db';
 import {
   type DesktopInvokeMap,
   diagnosticErrorPayload,
-  shouldPersistMonitorHistory,
-  type ShipcutMonitorEntry,
   type ShipcutCliStatus,
+  type ShipcutMonitorEntry,
   type ShipcutSkill,
+  shouldPersistMonitorHistory,
   type TerminalExitEvent,
   type TerminalSessionInfo,
 } from '@shipcut/shared';
@@ -26,8 +26,8 @@ import { DesktopJobQueue } from './job-queue';
 import log, {
   logEvent,
   logProcessOutput,
-  subscribeMonitorEntries,
   shipcutDiagnostics,
+  subscribeMonitorEntries,
 } from './logger.service';
 
 process.on('uncaughtException', (error) => {
@@ -476,7 +476,9 @@ function registerHandlers(): void {
     refreshDockBadge(store);
     return job;
   });
-  registerInvokeHandler('monitor:get', (_event, args) => store.listMonitorEntries(args?.limit ?? 800));
+  registerInvokeHandler('monitor:get', (_event, args) =>
+    store.listMonitorEntries(args?.limit ?? 800),
+  );
   registerInvokeHandler('dialog:pick-video', async () => {
     const result = await dialog.showOpenDialog(requireMainWindow(), {
       properties: ['openFile'],

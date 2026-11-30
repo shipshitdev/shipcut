@@ -34,7 +34,10 @@ export function Modal({
     >
       <DialogContent className={className} onKeyDown={onKeyDown}>
         <DialogHeader
-          className={cn(headerAction && 'mb-0 flex-row items-center justify-between', headerClassName)}
+          className={cn(
+            headerAction && 'mb-0 flex-row items-center justify-between',
+            headerClassName,
+          )}
         >
           <DialogTitle>{title}</DialogTitle>
           {headerAction}

@@ -32,12 +32,7 @@ const SECTIONS: {
   },
 ];
 
-export function SettingsSidebar({
-  section,
-  width,
-  onBack,
-  onSelectSection,
-}: SettingsSidebarProps) {
+export function SettingsSidebar({ section, width, onBack, onSelectSection }: SettingsSidebarProps) {
   return (
     <aside
       className="flex shrink-0 flex-col border-r border-line bg-primary"

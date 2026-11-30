@@ -1,5 +1,4 @@
 import type { ShipcutJob, ShipcutMonitorEntry } from '@shipcut/shared';
-import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import {
   Badge,
   Button,
@@ -16,17 +15,18 @@ import {
   TabsTrigger,
 } from '@shipshitdev/ui';
 import { ChevronDown, ChevronUp, Search, X } from 'lucide-react';
+import { type MouseEvent as ReactMouseEvent, useEffect, useMemo, useState } from 'react';
 import {
   ALL_SOURCES_VALUE,
-  type MonitorTab,
-  MONITOR_LIMIT,
   buildTimeline,
   countAttentionItems,
   formatEntryBody,
   formatTimestamp,
   levelTone,
-  mergeMonitorEntries,
+  MONITOR_LIMIT,
+  type MonitorTab,
   matchesTab,
+  mergeMonitorEntries,
   sourceLabel,
   summarizeEntry,
 } from './terminal-monitor';
@@ -92,7 +92,9 @@ function StageTimeline({ job }: { job: ShipcutJob }) {
 }
 
 function FleetSummary({ jobs }: { jobs: ShipcutJob[] }) {
-  const running = jobs.filter((job) => !['completed', 'failed', 'queued'].includes(job.stage)).length;
+  const running = jobs.filter(
+    (job) => !['completed', 'failed', 'queued'].includes(job.stage),
+  ).length;
   const failed = jobs.filter((job) => job.stage === 'failed').length;
   const completed = jobs.filter((job) => job.stage === 'completed').length;
   const attention = countAttentionItems(jobs);
@@ -137,14 +139,11 @@ function MonitorFeed({
     <div className="flex h-full flex-col overflow-y-auto px-4 py-4">
       <div className="space-y-3">
         {entries.map((entry) => {
-          const job = entry.jobId ? jobsById.get(entry.jobId) ?? null : null;
+          const job = entry.jobId ? (jobsById.get(entry.jobId) ?? null) : null;
           const body = formatEntryBody(entry);
 
           return (
-            <div
-              key={entry.id}
-              className={`rounded-xl border px-4 py-3 ${levelTone(entry.level)}`}
-            >
+            <div key={entry.id} className={`rounded-xl border px-4 py-3 ${levelTone(entry.level)}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="text-sm font-medium text-primary">{summarizeEntry(entry)}</div>
                 {job ? (
@@ -175,7 +174,9 @@ function MonitorFeed({
                     type="button"
                     variant="ghost"
                     className="h-7 px-3 text-xs"
-                    onClick={() => void window.shipcut.invoke('shell:open-path', { path: job.workspaceDir })}
+                    onClick={() =>
+                      void window.shipcut.invoke('shell:open-path', { path: job.workspaceDir })
+                    }
                   >
                     Open Workspace
                   </Button>
@@ -183,7 +184,9 @@ function MonitorFeed({
                     type="button"
                     variant="ghost"
                     className="h-7 px-3 text-xs"
-                    onClick={() => void window.shipcut.invoke('shell:reveal-path', { path: job.workspaceDir })}
+                    onClick={() =>
+                      void window.shipcut.invoke('shell:reveal-path', { path: job.workspaceDir })
+                    }
                   >
                     Reveal
                   </Button>
@@ -304,7 +307,9 @@ export function TerminalDock({
   );
 
   const selectedSourceJob =
-    selectedSourceId === ALL_SOURCES_VALUE ? null : jobs.find((job) => job.id === selectedSourceId) ?? null;
+    selectedSourceId === ALL_SOURCES_VALUE
+      ? null
+      : (jobs.find((job) => job.id === selectedSourceId) ?? null);
   const sourceFilterLabel = selectedSourceJob ? sourceLabel(selectedSourceJob) : 'All sources';
 
   return (
@@ -383,7 +388,11 @@ export function TerminalDock({
             </div>
           </div>
 
-          {selectedSourceJob ? <StageTimeline job={selectedSourceJob} /> : <FleetSummary jobs={jobs} />}
+          {selectedSourceJob ? (
+            <StageTimeline job={selectedSourceJob} />
+          ) : (
+            <FleetSummary jobs={jobs} />
+          )}
 
           <Tabs
             value={selectedTab}
@@ -391,12 +400,18 @@ export function TerminalDock({
             className="min-h-0 flex-1"
           >
             <TabsList className="border-b border-line bg-primary px-2">
-              <TabsTrigger value="events">Events {tabCounts.events > 0 ? `(${tabCounts.events})` : ''}</TabsTrigger>
+              <TabsTrigger value="events">
+                Events {tabCounts.events > 0 ? `(${tabCounts.events})` : ''}
+              </TabsTrigger>
               <TabsTrigger value="problems">
                 Issues {tabCounts.problems > 0 ? `(${tabCounts.problems})` : ''}
               </TabsTrigger>
-              <TabsTrigger value="output">Logs {tabCounts.output > 0 ? `(${tabCounts.output})` : ''}</TabsTrigger>
-              <TabsTrigger value="debug">Debug {tabCounts.debug > 0 ? `(${tabCounts.debug})` : ''}</TabsTrigger>
+              <TabsTrigger value="output">
+                Logs {tabCounts.output > 0 ? `(${tabCounts.output})` : ''}
+              </TabsTrigger>
+              <TabsTrigger value="debug">
+                Debug {tabCounts.debug > 0 ? `(${tabCounts.debug})` : ''}
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="events" className="min-h-0 flex-1">

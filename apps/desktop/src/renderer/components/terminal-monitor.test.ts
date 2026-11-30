@@ -1,13 +1,13 @@
-import { describe, expect, it } from 'vitest';
 import type { ShipcutJob, ShipcutMonitorEntry } from '@shipcut/shared';
+import { describe, expect, it } from 'vitest';
 import {
   buildTimeline,
   countAttentionItems,
   formatEntryBody,
   formatTimestamp,
   levelTone,
-  mergeMonitorEntries,
   matchesTab,
+  mergeMonitorEntries,
   sourceLabel,
   summarizeEntry,
 } from './terminal-monitor';
@@ -46,7 +46,9 @@ function makeJob(source: ShipcutJob['source']): ShipcutJob {
 describe('terminal-monitor helpers', () => {
   it('classifies output, problems, debug, and events into tabs', () => {
     expect(matchesTab(makeEntry({ type: 'command.output', level: 'debug' }), 'output')).toBe(true);
-    expect(matchesTab(makeEntry({ type: 'pipeline.failed', level: 'error' }), 'problems')).toBe(true);
+    expect(matchesTab(makeEntry({ type: 'pipeline.failed', level: 'error' }), 'problems')).toBe(
+      true,
+    );
     expect(matchesTab(makeEntry({ type: 'command.started', level: 'debug' }), 'debug')).toBe(true);
     expect(matchesTab(makeEntry({ type: 'pipeline.started', level: 'info' }), 'events')).toBe(true);
   });
@@ -90,7 +92,9 @@ describe('terminal-monitor helpers', () => {
     expect(sourceLabel(makeJob({ type: 'youtube', url: 'https://youtube.com/watch?v=abc' }))).toBe(
       'Founder Story',
     );
-    expect(sourceLabel(makeJob({ type: 'file', filePath: '/repo/tmp/input.mov' }))).toBe('Founder Story');
+    expect(sourceLabel(makeJob({ type: 'file', filePath: '/repo/tmp/input.mov' }))).toBe(
+      'Founder Story',
+    );
   });
 
   it('returns stable timestamp and tone formatting', () => {
@@ -103,7 +107,11 @@ describe('terminal-monitor helpers', () => {
     const merged = mergeMonitorEntries(
       [makeEntry({ id: 'entry-1', ts: '2026-04-16T17:00:00.000Z' })],
       [
-        makeEntry({ id: 'entry-1', ts: '2026-04-16T17:00:00.000Z', payload: { stage: 'analysis' } }),
+        makeEntry({
+          id: 'entry-1',
+          ts: '2026-04-16T17:00:00.000Z',
+          payload: { stage: 'analysis' },
+        }),
         makeEntry({ id: 'entry-2', ts: '2026-04-16T17:00:01.000Z' }),
       ],
       10,

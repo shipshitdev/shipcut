@@ -1,17 +1,13 @@
 // @vitest-environment jsdom
 
 import type { ShipcutJob, ShipcutMonitorEntry } from '@shipcut/shared';
-import { fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TerminalDock } from './TerminalDock';
 
 const writeText = vi.fn(async () => undefined);
 
-function makeJob(
-  id: string,
-  title: string,
-  stage: ShipcutJob['stage'] = 'completed',
-): ShipcutJob {
+function makeJob(id: string, title: string, stage: ShipcutJob['stage'] = 'completed'): ShipcutJob {
   return {
     id,
     createdAt: '2026-04-16T17:00:00.000Z',
@@ -43,14 +39,12 @@ function makeEntry(overrides: Partial<ShipcutMonitorEntry> = {}): ShipcutMonitor
 }
 
 function mockShipcut(entries: ShipcutMonitorEntry[]) {
-  const invoke = vi.fn(
-    async (channel: string) => {
-      if (channel === 'monitor:get') {
-        return entries;
-      }
-      return null;
-    },
-  );
+  const invoke = vi.fn(async (channel: string) => {
+    if (channel === 'monitor:get') {
+      return entries;
+    }
+    return null;
+  });
   const onMonitorEntry = vi.fn(() => () => {});
 
   Object.assign(window, {

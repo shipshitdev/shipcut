@@ -1,5 +1,5 @@
-import { PublishTarget } from './types';
 import { z } from 'zod';
+import { PublishTarget } from './types';
 
 export const sourceInputSchema = z.discriminatedUnion('type', [
   z.object({

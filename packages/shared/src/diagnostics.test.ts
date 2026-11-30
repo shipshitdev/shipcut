@@ -37,6 +37,6 @@ describe('diagnostics helpers', () => {
 
     expect(String(payload.error)).toContain('[truncated');
     expect(Array.isArray((payload.nested as { values: unknown[] }).values)).toBe(true);
-    expect(((payload.nested as { values: unknown[] }).values).at(-1)).toBe('[truncated 3 items]');
+    expect((payload.nested as { values: unknown[] }).values.at(-1)).toBe('[truncated 3 items]');
   });
 });

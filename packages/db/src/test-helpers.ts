@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { JobStore, closeDatabase } from './index';
+import { closeDatabase, JobStore } from './index';
 import { migrate } from './schema';
 
 function createTempDir(prefix: string): string {

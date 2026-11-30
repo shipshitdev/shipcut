@@ -40,15 +40,20 @@ async function probeDuration(
   filePath: string,
   diagnostics?: ShipcutDiagnosticsSink,
 ): Promise<number> {
-  const { stdout } = await runCommand('ffprobe', [
-    '-v',
-    'error',
-    '-show_entries',
-    'format=duration',
-    '-of',
-    'default=noprint_wrappers=1:nokey=1',
-    filePath,
-  ], undefined, diagnostics);
+  const { stdout } = await runCommand(
+    'ffprobe',
+    [
+      '-v',
+      'error',
+      '-show_entries',
+      'format=duration',
+      '-of',
+      'default=noprint_wrappers=1:nokey=1',
+      filePath,
+    ],
+    undefined,
+    diagnostics,
+  );
 
   return Number(stdout.trim());
 }
@@ -58,7 +63,11 @@ function escapeFilterPath(filePath: string): string {
 }
 
 function escapeSubtitleStyle(style: string): string {
-  return style.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/,/g, '\\,').replace(/'/g, "\\'");
+  return style
+    .replace(/\\/g, '\\\\')
+    .replace(/:/g, '\\:')
+    .replace(/,/g, '\\,')
+    .replace(/'/g, "\\'");
 }
 
 export function buildSubtitleFilter(captionPath: string, subtitleMargin: number): string {
@@ -82,7 +91,7 @@ export function parseFfmpegFilterList(output: string): Set<string> {
   const supported = new Set<string>();
 
   for (const line of output.split('\n')) {
-    const match = line.match(/^\s*[TSC\.]+\s+([a-z0-9_]+)\s+\S+->\S+/i);
+    const match = line.match(/^\s*[TSC.]+\s+([a-z0-9_]+)\s+\S+->\S+/i);
     if (match?.[1]) {
       supported.add(match[1]);
     }
@@ -174,32 +183,38 @@ async function renderSegment(
   diagnostics?: ShipcutDiagnosticsSink,
   options?: RenderRunOptions,
 ): Promise<void> {
-  await runCommand('ffmpeg', [
-    '-y',
-    '-ss',
-    String(startSec),
-    '-to',
-    String(endSec),
-    '-i',
-    sourceVideoPath,
-    '-vf',
-    'scale=1920:-2',
-    '-af',
-    FFMPEG_AUDIO_FILTER,
-    '-threads',
-    FFMPEG_THREAD_COUNT,
-    '-c:v',
-    'libx264',
-    '-preset',
-    'veryfast',
-    '-crf',
-    '21',
-    '-c:a',
-    'aac',
-    '-movflags',
-    '+faststart',
-    outputPath,
-  ], undefined, diagnostics, options);
+  await runCommand(
+    'ffmpeg',
+    [
+      '-y',
+      '-ss',
+      String(startSec),
+      '-to',
+      String(endSec),
+      '-i',
+      sourceVideoPath,
+      '-vf',
+      'scale=1920:-2',
+      '-af',
+      FFMPEG_AUDIO_FILTER,
+      '-threads',
+      FFMPEG_THREAD_COUNT,
+      '-c:v',
+      'libx264',
+      '-preset',
+      'veryfast',
+      '-crf',
+      '21',
+      '-c:a',
+      'aac',
+      '-movflags',
+      '+faststart',
+      outputPath,
+    ],
+    undefined,
+    diagnostics,
+    options,
+  );
 }
 
 export async function renderLongform(
@@ -216,8 +231,18 @@ export async function renderLongform(
   const segmentPaths: string[] = [];
 
   for (const [index, segment] of plan.segments.entries()) {
-    const segmentPath = path.join(tempDir, `${String(index + 1).padStart(2, '0')}-${segment.id}.mp4`);
-    await renderSegment(sourceVideoPath, segmentPath, segment.startSec, segment.endSec, diagnostics, options);
+    const segmentPath = path.join(
+      tempDir,
+      `${String(index + 1).padStart(2, '0')}-${segment.id}.mp4`,
+    );
+    await renderSegment(
+      sourceVideoPath,
+      segmentPath,
+      segment.startSec,
+      segment.endSec,
+      diagnostics,
+      options,
+    );
     segmentPaths.push(segmentPath);
   }
 
@@ -228,28 +253,34 @@ export async function renderLongform(
   );
 
   const outputPath = path.join(outputDir, 'longform.mp4');
-  await runCommand('ffmpeg', [
-    '-y',
-    '-f',
-    'concat',
-    '-safe',
-    '0',
-    '-i',
-    concatListPath,
-    '-threads',
-    FFMPEG_THREAD_COUNT,
-    '-c:v',
-    'libx264',
-    '-preset',
-    'veryfast',
-    '-crf',
-    '21',
-    '-c:a',
-    'aac',
-    '-movflags',
-    '+faststart',
-    outputPath,
-  ], undefined, diagnostics, options);
+  await runCommand(
+    'ffmpeg',
+    [
+      '-y',
+      '-f',
+      'concat',
+      '-safe',
+      '0',
+      '-i',
+      concatListPath,
+      '-threads',
+      FFMPEG_THREAD_COUNT,
+      '-c:v',
+      'libx264',
+      '-preset',
+      'veryfast',
+      '-crf',
+      '21',
+      '-c:a',
+      'aac',
+      '-movflags',
+      '+faststart',
+      outputPath,
+    ],
+    undefined,
+    diagnostics,
+    options,
+  );
 
   return {
     id: 'longform',
@@ -368,7 +399,14 @@ export async function renderShort(
         'Short caption rendering requires either ffmpeg subtitles support or ImageMagick (`magick`) for overlay fallback.',
       );
     }
-    return renderShortWithOverlayCaptions(sourceVideoPath, plan, workspaceDir, target, diagnostics, options);
+    return renderShortWithOverlayCaptions(
+      sourceVideoPath,
+      plan,
+      workspaceDir,
+      target,
+      diagnostics,
+      options,
+    );
   }
 
   const outputDir = path.join(workspaceDir, 'renders');
@@ -387,32 +425,38 @@ export async function renderShort(
     ? `scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,${subtitleFilter}`
     : `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,${subtitleFilter}`;
 
-  await runCommand('ffmpeg', [
-    '-y',
-    '-ss',
-    String(plan.startSec),
-    '-to',
-    String(plan.endSec),
-    '-i',
-    sourceVideoPath,
-    '-vf',
-    videoFilter,
-    '-af',
-    FFMPEG_AUDIO_FILTER,
-    '-threads',
-    FFMPEG_THREAD_COUNT,
-    '-c:v',
-    'libx264',
-    '-preset',
-    'veryfast',
-    '-crf',
-    '21',
-    '-c:a',
-    'aac',
-    '-movflags',
-    '+faststart',
-    outputPath,
-  ], undefined, diagnostics, options);
+  await runCommand(
+    'ffmpeg',
+    [
+      '-y',
+      '-ss',
+      String(plan.startSec),
+      '-to',
+      String(plan.endSec),
+      '-i',
+      sourceVideoPath,
+      '-vf',
+      videoFilter,
+      '-af',
+      FFMPEG_AUDIO_FILTER,
+      '-threads',
+      FFMPEG_THREAD_COUNT,
+      '-c:v',
+      'libx264',
+      '-preset',
+      'veryfast',
+      '-crf',
+      '21',
+      '-c:a',
+      'aac',
+      '-movflags',
+      '+faststart',
+      outputPath,
+    ],
+    undefined,
+    diagnostics,
+    options,
+  );
 
   return {
     id: plan.id,

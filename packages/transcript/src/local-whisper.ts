@@ -1,7 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { type ShipcutDiagnosticsSink, type TranscriptArtifact, type TranscriptSegment } from '@shipcut/shared';
-import { emitDiagnostic } from '@shipcut/shared';
+import {
+  emitDiagnostic,
+  type ShipcutDiagnosticsSink,
+  type TranscriptArtifact,
+  type TranscriptSegment,
+} from '@shipcut/shared';
 import { runCommand } from './command';
 
 type WhisperJson = {
@@ -33,9 +37,7 @@ export function resolveLocalTranscriptionBackend(
   return DEFAULT_BACKEND;
 }
 
-export function resolveLocalTranscriptionPackages(
-  backend: LocalTranscriptionBackend,
-): string[] {
+export function resolveLocalTranscriptionPackages(backend: LocalTranscriptionBackend): string[] {
   if (backend === 'mlx') {
     return ['mlx-whisper'];
   }

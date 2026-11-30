@@ -1,10 +1,4 @@
-import type {
-  ShipcutJob,
-  ShipcutSettings,
-  ShipcutSkill,
-  SourceInput,
-} from '@shipcut/shared';
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import type { ShipcutJob, ShipcutSettings, ShipcutSkill, SourceInput } from '@shipcut/shared';
 import {
   Button,
   CommandDialog,
@@ -15,23 +9,31 @@ import {
   CommandList,
   CommandShortcut,
 } from '@shipshitdev/ui';
-import { Activity, DollarSign, Folder, Inbox, LayoutGrid, Plus, Settings2, Sparkles, Upload } from 'lucide-react';
+import {
+  Activity,
+  DollarSign,
+  Folder,
+  Inbox,
+  LayoutGrid,
+  Plus,
+  Settings2,
+  Sparkles,
+  Upload,
+} from 'lucide-react';
+import { type MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
 import { ActivityView } from './components/ActivityView';
 import { CostsView } from './components/CostsView';
 import { InboxView } from './components/InboxView';
 import { JobDetail } from './components/JobDetail';
 import { OverviewView } from './components/OverviewView';
 import { SettingsPage } from './components/SettingsPage';
-import {
-  SettingsSidebar,
-  type ShipcutSettingsSection,
-} from './components/SettingsSidebar';
-import { Sidebar, type ShipcutAppView } from './components/Sidebar';
+import { SettingsSidebar, type ShipcutSettingsSection } from './components/SettingsSidebar';
+import { type ShipcutAppView, Sidebar } from './components/Sidebar';
 import { SkillsView } from './components/SkillsView';
 import { SourceModal } from './components/SourceModal';
 import { TerminalDock } from './components/TerminalDock';
-import { countAttentionItems, type MonitorTab } from './components/terminal-monitor';
 import { Titlebar } from './components/Titlebar';
+import { countAttentionItems, type MonitorTab } from './components/terminal-monitor';
 
 const DEFAULT_TERMINAL_HEIGHT = 240;
 const COLLAPSED_TERMINAL_HEIGHT = 44;
@@ -390,7 +392,9 @@ export function App() {
     openSettings();
   }
 
-  const orderedJobs = [...jobs].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+  const orderedJobs = [...jobs].sort((left, right) =>
+    right.updatedAt.localeCompare(left.updatedAt),
+  );
   const settingsLabel =
     settingsSection === 'integrations'
       ? 'Integrations'
@@ -439,7 +443,9 @@ export function App() {
         {!sidebarCollapsed && (
           <ResizeHandle
             ariaLabel="Resize sidebar"
-            onMouseDown={(event) => startHorizontalResize(event, sidebarWidth, setSidebarWidth, 220, 280)}
+            onMouseDown={(event) =>
+              startHorizontalResize(event, sidebarWidth, setSidebarWidth, 220, 280)
+            }
           />
         )}
 
@@ -544,7 +550,9 @@ export function App() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-line bg-tertiary">
             <Upload size={18} className="text-primary" />
           </div>
-          <div className="mt-4 text-lg font-semibold text-primary">Drop Video File To Create A Source</div>
+          <div className="mt-4 text-lg font-semibold text-primary">
+            Drop Video File To Create A Source
+          </div>
           <div className="mt-2 text-sm leading-6 text-secondary">
             ShipCut will open a new workspace and run the pipeline immediately.
           </div>

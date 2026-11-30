@@ -9,11 +9,7 @@ function formatSrtTimestamp(totalSeconds: number): string {
   return `${hours}:${minutes}:${seconds},000`;
 }
 
-export function writeSrt(
-  segments: TranscriptSegment[],
-  outputPath: string,
-  offsetSec = 0,
-): string {
+export function writeSrt(segments: TranscriptSegment[], outputPath: string, offsetSec = 0): string {
   const body = segments
     .map((segment, index) => {
       const start = Math.max(0, segment.startSec - offsetSec);
